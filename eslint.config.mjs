@@ -24,8 +24,16 @@ export default [
   // "unused directive" warnings here would be structural noise, not signal.
   { linterOptions: { reportUnusedDisableDirectives: false } },
 
-  // Never lint these
-  { ignores: ["dist/**", "**/*.gen.ts", "eslint.config.mjs"] },
+  // Never lint these. `src/components/ui` is vendored AshlarUI registry code: treat it as
+  // read-only library output and fix our own code instead of the library's style.
+  {
+    ignores: [
+      "dist/**",
+      "**/*.gen.ts",
+      "eslint.config.mjs",
+      "src/components/ui/**",
+    ],
+  },
 
   // Declaration-only stub: lets `eslint-disable` comments and bunfig rule
   // names referencing @typescript-eslint/* resolve without loading the real

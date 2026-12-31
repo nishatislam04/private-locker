@@ -11,8 +11,9 @@
     "fmt": "bun fmt --no-script",
     "fmt:check": "bun fmt --check --no-script",
     "lint": "bun lint",
-    "typecheck": "bun check",
-    "verify": "bun fmt --check --no-script && bun lint && bun check"
+    "check": "bun scripts/typecheck.ts",
+    "typecheck": "bun scripts/typecheck.ts",
+    "verify": "bun fmt --check --no-script && bun lint && bun run typecheck"
   },
   "license": "MIT",
   "devDependencies": {
@@ -21,6 +22,7 @@
     "@babel/preset-typescript": "^8.1.8",
     "@eslint/js": "^10.0.1",
     "@solidjs/vite-plugin": "^3.0.1",
+    "@types/bun": "^1.5.0",
     "eslint": "^10.17.0",
     "eslint-plugin-solid": "~0.20.1",
     "globals": "^17.15.1",
@@ -28,6 +30,9 @@
     "vite": "^8.2.2"
   },
   "dependencies": {
+    "@fontsource-variable/geist-mono": "^6.0.2",
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/newsreader": "^6.0.3",
     "@kobalte/core": "^2.2.0",
     "@lucide/solid": "^1.97.0",
     "@sinhong2011/solid-drawer": "^0.1.4",

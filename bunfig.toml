@@ -1,5 +1,11 @@
 # Bun configuration — https://bun.com/docs/runtime/bunfig
 
+[fmt]
+# Keep each file's existing line endings (this repo checks out CRLF on Windows).
+endOfLine = "auto"
+# AshlarUI registry components are library code; never reformat them.
+ignorePatterns = ["src/components/ui/"]
+
 [lint]
 # Type-aware linting: Bun runs its NATIVE type-aware rules (its built-in
 # typescript-eslint set) with type information from `bun check`. This is

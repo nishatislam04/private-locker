@@ -1,2 +1,7 @@
 @import "tailwindcss";
 @import "@/styles/ashlar/globals.css";
+
+/* AshlarUI typefaces: Inter for UI + headings, Geist Mono for code, Newsreader for reading. */
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/geist-mono/index.css";
+@import "@fontsource-variable/newsreader/index.css";
