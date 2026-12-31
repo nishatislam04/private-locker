@@ -1,5 +1,5 @@
 ---
-name: solid-2.0-cheatsheet
+name: solid-2-cheatsheet
 description: The complete Solid 2.0 API cheatsheet (solid-js 2.x, @solidjs/web). Use to look up the exact signature or form of a Solid 2.0 primitive, component, store setter, prop, attribute or SSR entry, and for the full list of 1.x APIs that no longer exist and their replacements.
 ---
 

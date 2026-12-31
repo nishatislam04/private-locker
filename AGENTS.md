@@ -42,7 +42,7 @@ This is a **learning project** for the user: they are learning **SolidJS 2**, **
 
 This project uses **Solid 2.0** (`solid-js` ^2.0.6, `@solidjs/web` ^2.0.6, `@solidjs/vite-plugin`) with `"jsxImportSource": "@solidjs/web"` in `tsconfig.json`.
 
-Solid components run **once**; there is no re-render. Solid is **not React**, and 2.0 is **not 1.x** — both priors cause bugs. Before writing Solid code, read `node_modules/solid-js/CHEATSHEET.md` (especially its last section, "What changed from 1.x") or `.agents/skills/solid-2.0-cheatsheet/SKILL.md`. Trust the installed version's declarations and cheatsheet over memory.
+Solid components run **once**; there is no re-render. Solid is **not React**, and 2.0 is **not 1.x** — both priors cause bugs. Before writing Solid code, read `node_modules/solid-js/CHEATSHEET.md` (especially its last section, "What changed from 1.x") or `.agents/skills/solid-2-cheatsheet/SKILL.md`. Trust the installed version's declarations and cheatsheet over memory.
 
 ### Rules that matter most
 
@@ -103,8 +103,8 @@ Solid components run **once**; there is no re-render. Solid is **not React**, an
 
 ### Solid skills
 
-- `.agents/skills/solid-2.0/SKILL.md` — primer: run-once model, reads/writes, 1.x → 2.0 table.
-- `.agents/skills/solid-2.0-cheatsheet/SKILL.md` — complete one-page API reference (same content as `node_modules/solid-js/CHEATSHEET.md`).
+- `.agents/skills/solid-2/SKILL.md` — primer: run-once model, reads/writes, 1.x → 2.0 table.
+- `.agents/skills/solid-2-cheatsheet/SKILL.md` — complete one-page API reference (same content as `node_modules/solid-js/CHEATSHEET.md`).
 - `.agents/skills/reactivity-diagnostics/SKILL.md` — one section per diagnostic code and its repair.
 - No SSR/server components here (Vite SPA); skip `"use server"` guidance.
 - Docs: <https://docs.solidjs.com/llms.txt> (append `.md` to any docs page for Markdown).
