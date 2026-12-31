@@ -1,0 +1,45 @@
+{
+  "name": "my-lockers",
+  "version": "1.0.0",
+  "description": "my locker is a secure vault application built with solidjs2. only client side",
+  "type": "module",
+  "scripts": {
+    "start": "bunx vite",
+    "dev": "bunx vite",
+    "build": "bunx vite build",
+    "serve": "bunx vite preview",
+    "fmt": "bun fmt --no-script",
+    "fmt:check": "bun fmt --check --no-script",
+    "lint": "bun lint",
+    "typecheck": "bun check",
+    "verify": "bun fmt --check --no-script && bun lint && bun check"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@typescript-eslint/parser": "^8.79.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-solid": "~0.20.1",
+    "globals": "^17.15.1",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.79.0",
+    "vite": "^8.2.2"
+  },
+  "dependencies": {
+    "@kobalte/core": "^2.2.0",
+    "@lucide/solid": "^1.97.0",
+    "@sinhong2011/solid-drawer": "^0.1.4",
+    "@solid-primitives/i18n": "^3.0.2",
+    "@solidjs/web": "^2.0.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "motion": "^15.0.4",
+    "solid-js": "^2.0.6",
+    "tailwind-merge": "^3.7.3",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0"
+  }
+}

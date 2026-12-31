@@ -1,0 +1,12 @@
+# Bun configuration — https://bun.com/docs/runtime/bunfig
+
+[lint]
+# Type-aware linting: Bun supplies types to the type-aware rules from
+# `bun check` (its built-in checker), so linting stays fast.
+typeAware = true
+
+[lint.rules]
+# Bun's native type service is missing `getTypeFromTypeNode`, so this one
+# rule crashes under `bun lint`. It still runs under ESLint / Zed's
+# built-in ESLint language server (see eslint.config.mjs).
+"@typescript-eslint/no-unnecessary-type-annotations" = "off"

@@ -1,0 +1,44 @@
+[
+  {
+    "label": "bun: format (write)",
+    "command": "bun",
+    "args": ["run", "fmt"],
+    "reveal": "always"
+  },
+  {
+    "label": "bun: format check",
+    "command": "bun",
+    "args": ["run", "fmt:check"]
+  },
+  {
+    "label": "bun: lint (eslint config)",
+    "command": "bun",
+    "args": ["run", "lint"],
+    "reveal": "always"
+  },
+  {
+    "label": "bun: typecheck",
+    "command": "bun",
+    "args": ["run", "typecheck"],
+    "reveal": "always"
+  },
+  {
+    "label": "bun: verify all (fmt + lint + typecheck)",
+    "command": "bun",
+    "args": ["run", "verify"],
+    "reveal": "always"
+  },
+  {
+    "label": "bun: dev server",
+    "command": "bun",
+    "args": ["run", "dev"],
+    "reveal": "always",
+    "allow_concurrent_runs": true
+  },
+  {
+    "label": "bun: build",
+    "command": "bun",
+    "args": ["run", "build"],
+    "reveal": "always"
+  }
+]

@@ -1,0 +1,15 @@
+{
+  // Bun-powered toolchain for this project (tracked in git).
+  // - Formatter: `bun fmt` (Bun's built-in formatter) instead of Zed's default Prettier
+  // - Lint: Zed's built-in ESLint language server reads ./eslint.config.mjs,
+  //   which is the same config `bun lint` runs from the terminal.
+  // - Type check: Zed's TS server shows diagnostics; `bun run typecheck` (bun check)
+  //   runs the same checks from the terminal / CI.
+  "prettier": { "allowed": false },
+  "formatter": {
+    "external": {
+      "command": "bun",
+      "arguments": ["fmt", "--stdin-filepath", "{buffer_path}"]
+    }
+  }
+}
