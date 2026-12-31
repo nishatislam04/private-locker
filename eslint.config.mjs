@@ -1,48 +1,67 @@
 import js from "@eslint/js";
+import babelParser from "@babel/eslint-parser";
 import globals from "globals";
-import tseslint from "typescript-eslint";
 import solid from "eslint-plugin-solid/configs/v2-strict";
 
 // Strict lint setup for learning SolidJS 2 best practices.
-// - typescript-eslint strict + type-checked rules (type info via projectService)
+// - ESLint's recommended rules as the baseline
 // - eslint-plugin-solid v2-strict (Solid 2.0 semantics + strongest opinions)
-// - ESLint's recommended baseline + extra strictness at the bottom
+// - Extra strictness at the bottom
 //
-// Note on TypeScript versions: `typescript` resolves to the @typescript/typescript6
-// compatibility package — the official TypeScript 7 "side-by-side" setup, because
-// typescript-eslint needs the TS6 API until it supports TS 7 (upstream #10940).
-// TypeScript 7.1 itself is installed as @typescript/native and provides `tsc`.
-// Bun's `bun lint` reads this same config; Bun's type-aware rules get their
-// types from `bun check`.
-export default tseslint.config(
+// Division of labor (why this looks unusual):
+// - TypeScript/TSX is parsed by @babel/eslint-parser (syntax only — it never
+//   touches the `typescript` package API), because typescript-eslint does not
+//   support TypeScript 7 yet (upstream typescript-eslint#10940; TS 7.0 ships
+//   no JS API at all).
+// - The strict TYPE-AWARE rules (@typescript-eslint/*) run through `bun lint`
+//   instead — Bun implements them natively and takes type information from
+//   `bun check` (see bunfig.toml: typeAware = true).
+// - Zed shows this config's diagnostics inline via its built-in ESLint
+//   language server; `bun lint` runs the same config plus the type-aware set.
+export default [
+  // The @typescript-eslint rules referenced by eslint-disable comments in the
+  // source only run under `bun lint` (native), never under real ESLint — so
+  // "unused directive" warnings here would be structural noise, not signal.
+  { linterOptions: { reportUnusedDisableDirectives: false } },
+
   // Never lint these
   { ignores: ["dist/**", "**/*.gen.ts", "eslint.config.mjs"] },
+
+  // Declaration-only stub: lets `eslint-disable` comments and bunfig rule
+  // names referencing @typescript-eslint/* resolve without loading the real
+  // plugin (which cannot run under TypeScript 7 — upstream #10940).
+  // Bun implements these rules natively and runs them itself.
+  { plugins: { "@typescript-eslint": { rules: { "no-explicit-any": {} } } } },
 
   // Baseline: ESLint recommended
   js.configs.recommended,
 
-  // Strict, type-checked TypeScript rules
-  ...tseslint.configs.strictTypeChecked,
-
   // Solid 2.0 strict rules (reactivity, removed 1.x APIs, store mutations, ...)
+  { ...solid, files: ["**/*.{ts,tsx}"] },
+
+  // TypeScript/TSX parsed by Babel + browser/ES globals
   {
-    ...solid,
     files: ["**/*.{ts,tsx}"],
     languageOptions: {
-      ...(solid.languageOptions ?? {}),
-      parser: tseslint.parser,
-      parserOptions: { ...(solid.languageOptions?.parserOptions ?? {}) },
-    },
-  },
-
-  // Browser + ES globals (document, window, ...) and type information
-  {
-    languageOptions: {
-      globals: { ...globals.browser, ...globals.es2021 },
+      parser: babelParser,
       parserOptions: {
-        projectService: true,
-        tsconfigRootDir: import.meta.dirname,
+        requireConfigFile: false,
+        sourceType: "module",
+        babelOptions: {
+          parserOpts: { plugins: [["typescript", { isTSX: true }], "jsx"] },
+        },
       },
+      globals: { ...globals.browser, ...globals.es2021 },
+    },
+    // TypeScript-aware scope analysis lives in @typescript-eslint/parser,
+    // which can't run under TS 7 yet. Babel doesn't know type positions,
+    // so these two core rules would flood TS files with false positives
+    // (`'Omit' is not defined`, type-only imports flagged as unused).
+    // `bun check` catches undefined names and unused code better anyway;
+    // Bun's native TS-aware versions of these rules run via bunfig.toml.
+    rules: {
+      "no-undef": "off",
+      "no-unused-vars": "off",
     },
   },
 
@@ -56,4 +75,4 @@ export default tseslint.config(
       "no-var": "error",
     },
   },
-);
+];

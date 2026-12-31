@@ -13,6 +13,102 @@
     }
   },
 
+  // Keep Zed's project scan out of heavy generated trees. Arrays replace Zed's defaults,
+  // so the default exclusions are restated at the top of the list.
+  "file_scan_exclusions": [
+    "**/.git",
+    "**/.svn",
+    "**/.hg",
+    "**/.jj",
+    "**/.sl",
+    "**/.repo",
+    "**/CVS",
+    "**/.DS_Store",
+    "**/Thumbs.db",
+    "**/.classpath",
+    "**/.settings",
+    "**/node_modules",
+    "**/dist"
+  ],
+
+  // TypeScript / JavaScript: use the tsgo extension's native TypeScript 7 server
+  // (`typescript-ls`) instead of the Node-based vtsls. `!vtsls` fully disables vtsls so
+  // both servers never run at once. Restart Zed after installing/enabling the extension.
+  "languages": {
+    "TypeScript": {
+      "language_servers": [
+        "typescript-ls",
+        "!vtsls",
+        "!typescript-language-server",
+        "..."
+      ]
+    },
+    "TSX": {
+      "language_servers": [
+        "typescript-ls",
+        "!vtsls",
+        "!typescript-language-server",
+        "..."
+      ]
+    },
+    "JavaScript": {
+      "language_servers": [
+        "typescript-ls",
+        "!vtsls",
+        "!typescript-language-server",
+        "..."
+      ]
+    },
+    "JSX": {
+      "language_servers": [
+        "typescript-ls",
+        "!vtsls",
+        "!typescript-language-server",
+        "..."
+      ]
+    }
+  },
+
+  "lsp": {
+    // Pin the native TS server to the same version as the repo's `typescript` dependency.
+    "typescript-ls": {
+      "settings": {
+        "package_version": "7.1.2"
+      }
+    },
+
+    // Tailwind IntelliSense: point the server at the single Tailwind v4 entrypoint instead of
+    // auto-detecting CSS roots, and keep it out of non-app folders. `files.exclude` replaces
+    // the server defaults, so those defaults are restated first.
+    "tailwindcss-language-server": {
+      "settings": {
+        "experimental": {
+          "configFile": "src/styles.css"
+        },
+        "files": {
+          "exclude": [
+            "**/.git/**",
+            "**/.hg/**",
+            "**/.svn/**",
+            "**/node_modules/**",
+            "**/.yarn/**",
+            "**/.venv/**",
+            "**/venv/**",
+            "**/.next/**",
+            "**/.parcel-cache/**",
+            "**/.svelte-kit/**",
+            "**/.turbo/**",
+            "**/__pycache__/**",
+            "**/dist/**",
+            "**/patches/**",
+            "**/src/docs/**",
+            "**/.agents/**"
+          ]
+        }
+      }
+    }
+  },
+
   // Project-local MCP servers for the Agent Panel (tracked in git; active when this project is trusted).
   // - shadcn: search/view/install registry components, including the AshlarUI registry (@ashlar).
   // - context7: current library docs. Works anonymously; add a CONTEXT7_API_KEY header for higher limits.
