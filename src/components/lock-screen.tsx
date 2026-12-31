@@ -2,6 +2,7 @@ import { createSignal, Setter, Show, Signal } from "solid-js";
 import { Lock } from "@lucide/solid";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import {
   Dialog,
@@ -94,6 +95,18 @@ export default function LockScreen(props: {
             <Lock size={16} />
             Unlock
           </Button>
+
+          {/* Last in DOM so focus starts in the passphrase field, shown first at the top-right. */}
+          <div
+            data-slot="dialog-theme-row"
+            class="sticky top-0 z-10 order-first -mb-4 flex h-0 shrink-0 justify-end"
+          >
+            <ThemeToggle
+              modes="binary"
+              variant="ghost"
+              class="-me-1.5 -mt-1.5"
+            />
+          </div>
         </DialogContent>
       </Dialog>
     </Show>

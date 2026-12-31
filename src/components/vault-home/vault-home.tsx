@@ -2,6 +2,7 @@ import { For, Show, Switch, Match, createSignal, Setter } from "solid-js";
 
 import { Button } from "@/components/ui/button";
 import { SearchField } from "@/components/ui/search-field";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SecretListings } from "./listings";
 import { Lock, Plus } from "@lucide/solid";
@@ -96,6 +97,7 @@ export default function VaultHome(props: {
           >
             <Plus class="size-4" />
           </Button>
+          <ThemeToggle modes="binary" />
         </div>
       </header>
 

@@ -4,6 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>my lockerz</title>
+    <script>
+      (function () {
+        var e = document.documentElement,
+          q = matchMedia("(prefers-color-scheme: dark)");
+        function v() {
+          try {
+            return localStorage.getItem("theme");
+          } catch (_) {
+            return null;
+          }
+        }
+        function a() {
+          var s = v(),
+            d = s === "dark" || (s !== "light" && q.matches);
+          e.classList.toggle("dark", d);
+          e.style.colorScheme = d ? "dark" : "light";
+        }
+        a();
+        q.addEventListener("change", function () {
+          var s = v();
+          if (s !== "light" && s !== "dark") a();
+        });
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
