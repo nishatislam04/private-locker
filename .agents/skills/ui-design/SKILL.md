@@ -1,6 +1,11 @@
 ---
 name: ui-design
-description: Project UI design direction for my-lockers. Use before any screen, component, styling, layout, overlay, or UI review work: AshlarUI additive extension rules, official registry-only installs, spacing-led plain surfaces, large responsive typography, semantic colour, generous overlays/navigation, and visual QA. Overrides conflicting stock Ashlar design defaults.
+description: >-
+  Project UI design direction for my-lockers. Use before any screen, component,
+  styling, layout, overlay, or UI review work: AshlarUI additive extension rules,
+  official registry-only installs, spacing-led plain surfaces, large responsive
+  typography, semantic colour, generous overlays/navigation, and visual QA.
+  Overrides conflicting stock Ashlar design defaults.
 ---
 
 # my-lockers UI direction
