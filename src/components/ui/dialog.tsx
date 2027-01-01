@@ -52,8 +52,12 @@ export type DialogContentProps = KobalteAttrs<
   showClose?: boolean;
   /** Accessible name of the close button. Default "Close". */
   closeLabel?: string;
-  /** Width: `sm` 24rem, `md` 28rem, `lg` 45rem, never wider than the window. Default "md". */
-  size?: "sm" | "md" | "lg";
+  /** Width: `sm` 24rem, `md` 28rem, `lg` 45rem, `xl` 56rem, `2xl` 72rem, `full` the window minus its gutter. Default "md". */
+  size?: "sm" | "md" | "lg" | "xl" | "2xl" | "full";
+  /** Draw the border around the panel. Default true. */
+  bordered?: boolean;
+  /** Drop the panel fill and shadow so content sits on the backdrop. Default false. */
+  transparent?: boolean;
   /** A press on the backdrop closes it. Default true. */
   closeOnBackdrop?: boolean;
 };
@@ -67,8 +71,11 @@ export function DialogContent(props: DialogContentProps) {
     "showClose",
     "closeLabel",
     "size",
+    "bordered",
+    "transparent",
     "closeOnBackdrop",
   );
+  const bordered = () => props.bordered ?? true;
   return (
     <KDialog.Portal>
       <KDialog.Overlay
@@ -82,6 +89,8 @@ export function DialogContent(props: DialogContentProps) {
         <KDialog.Content
           data-slot="dialog-content"
           data-size={props.size ?? "md"}
+          data-bordered={bordered() ? "" : undefined}
+          data-transparent={props.transparent ? "" : undefined}
           onPointerDownOutside={(e: Event) =>
             props.closeOnBackdrop === false && e.preventDefault()
           }
@@ -90,6 +99,14 @@ export function DialogContent(props: DialogContentProps) {
             dialogMotion,
             props.size === "sm" && "max-w-sm",
             props.size === "lg" && "max-w-[45rem]",
+            // my-lockers additions: generous wide sizes, near-full-screen mobile for `full`.
+            props.size === "xl" && "max-w-4xl sm:p-7",
+            props.size === "2xl" && "max-w-6xl sm:p-9",
+            props.size === "full" &&
+              "max-w-none sm:p-10 max-sm:h-full max-sm:gap-4 max-sm:p-6",
+            // my-lockers additions: borderless / transparent panel options.
+            !bordered() && "border-0",
+            props.transparent && "bg-transparent shadow-none",
             props.class,
           )}
           {...rest}

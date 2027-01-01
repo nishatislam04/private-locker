@@ -35,11 +35,35 @@ export const badgeVariants = cva(
           "h-6 px-2 text-ui-sm has-data-[slot=badge-avatar]:ps-1 has-data-[slot=avatar]:ps-1 [&>[data-slot=avatar]]:size-4",
         sm: "h-5 px-1.5 text-ui-xs has-data-[slot=badge-avatar]:ps-0.75 has-data-[slot=avatar]:ps-0.75 [&>[data-slot=avatar]]:size-3.5 [&>svg]:size-3",
         xs: "h-3.5 px-1 text-ui-xs has-data-[slot=badge-avatar]:ps-0.50 has-data-[slot=avatar]:ps-0.50 [&>[data-slot=avatar]]:size-3 [&>svg]:size-3",
+        // my-lockers additions: tiny label and roomy responsive labels.
+        "2xs":
+          "h-3.5 gap-1 px-1 text-ui-2xs has-data-[slot=badge-avatar]:ps-0.5 has-data-[slot=avatar]:ps-0.5 [&>[data-slot=avatar]]:size-2.5 [&>svg]:size-2.5",
+        lg: "h-7 gap-2 px-2.5 text-ui has-data-[slot=badge-avatar]:ps-1.5 has-data-[slot=avatar]:ps-1.5 [&>[data-slot=avatar]]:size-5 [&>svg]:size-4",
+        "2xl":
+          "h-8 gap-2 px-3 text-body has-data-[slot=badge-avatar]:ps-2 has-data-[slot=avatar]:ps-2 [&>[data-slot=avatar]]:size-5 [&>svg]:size-4 sm:h-9 sm:gap-2.5 sm:px-4 sm:[&>svg]:size-5",
       },
       count: { true: "min-w-6 justify-center rounded-full px-1.5", false: "" },
+      // my-lockers additions: strip the tone fill while keeping the variant's text colour.
+      transparent: { true: "bg-transparent! [a]:hover:bg-fill-hover", false: "" },
     },
-    compoundVariants: [{ count: true, size: "sm", class: "min-w-5 px-1" }],
-    defaultVariants: { variant: "chip", size: "default", count: false },
+    compoundVariants: [
+      { count: true, size: "sm", class: "min-w-5 px-1" },
+      // my-lockers additions: transparent solid tones keep their status colour via the text role.
+      { transparent: true, variant: "primary", class: "text-primary-text" },
+      { transparent: true, variant: "success", class: "text-success-text" },
+      { transparent: true, variant: "warning", class: "text-warning-text" },
+      {
+        transparent: true,
+        variant: "destructive",
+        class: "text-destructive-text",
+      },
+    ],
+    defaultVariants: {
+      variant: "chip",
+      size: "default",
+      count: false,
+      transparent: false,
+    },
   },
 );
 
@@ -56,6 +80,8 @@ export type BadgeProps = JSX.HTMLAttributes<HTMLElement> &
     count?: number;
     /** The highest count shown in full. Default 99. */
     max?: number;
+    /** Drop the fill so the badge sits on whatever is behind it. Default false. */
+    transparent?: boolean;
   };
 
 /** 7 · 1,234 · 99+: whole numbers, never below zero, in the reader's own digits. */
@@ -77,6 +103,7 @@ export function Badge(props: BadgeProps) {
     "class",
     "variant",
     "size",
+    "transparent",
     "as",
     "dot",
     "live",
@@ -92,11 +119,13 @@ export function Badge(props: BadgeProps) {
       data-slot="badge"
       data-variant={props.variant ?? "chip"}
       data-size={props.size ?? "default"}
+      data-transparent={props.transparent ? "" : undefined}
       class={cn(
         badgeVariants({
           variant: props.variant,
           size: props.size,
           count: isCount(),
+          transparent: props.transparent,
         }),
         props.class,
       )}
@@ -127,7 +156,7 @@ export function BadgeAvatar(props: JSX.HTMLAttributes<HTMLSpanElement>) {
     <span
       data-slot="badge-avatar"
       class={cn(
-        "inline-flex size-4 items-center justify-center rounded-full bg-foreground text-ui-2xs leading-none font-semibold text-background group-data-[size=sm]/badge:size-3.5",
+        "inline-flex size-4 items-center justify-center rounded-full bg-foreground text-ui-2xs leading-none font-semibold text-background group-data-[size=sm]/badge:size-3.5 group-data-[size=2xs]/badge:size-2.5 group-data-[size=lg]/badge:size-5 group-data-[size=2xl]/badge:size-6",
         props.class,
       )}
       {...rest}

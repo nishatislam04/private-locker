@@ -73,11 +73,66 @@ export function DrawerNested(props: DrawerProps) {
 export const DrawerTrigger = D.Trigger as Polymorphic;
 export const DrawerClose = D.Close as Polymorphic;
 
+export type DrawerSize =
+  | "sm"
+  | "default"
+  | "md"
+  | "lg"
+  | "xl"
+  | "2xl"
+  | "full";
+
+// my-lockers additions: size presets for side panels and top/bottom sheets. `default`
+// reproduces the stock 24rem side panel and 36rem sheet; `full` nearly fills the window.
+const drawerSizes: Record<DrawerSize, { side: string; sheet: string }> = {
+  sm: {
+    side: "group-data-[drawer-direction=left]/drawer:w-[min(20rem,calc(100vw-1rem))] group-data-[drawer-direction=right]/drawer:w-[min(20rem,calc(100vw-1rem))]",
+    sheet:
+      "group-data-[drawer-direction=top]/drawer:max-w-md group-data-[drawer-direction=bottom]/drawer:max-w-md group-data-[drawer-direction=top]/drawer:max-h-[80dvh] group-data-[drawer-direction=bottom]/drawer:max-h-[80dvh]",
+  },
+  default: {
+    side: "group-data-[drawer-direction=left]/drawer:w-[min(24rem,calc(100vw-1rem))] group-data-[drawer-direction=right]/drawer:w-[min(24rem,calc(100vw-1rem))]",
+    sheet:
+      "group-data-[drawer-direction=top]/drawer:max-w-xl group-data-[drawer-direction=bottom]/drawer:max-w-xl group-data-[drawer-direction=top]/drawer:max-h-[80dvh] group-data-[drawer-direction=bottom]/drawer:max-h-[80dvh]",
+  },
+  md: {
+    side: "group-data-[drawer-direction=left]/drawer:w-[min(28rem,calc(100vw-1rem))] group-data-[drawer-direction=right]/drawer:w-[min(28rem,calc(100vw-1rem))]",
+    sheet:
+      "group-data-[drawer-direction=top]/drawer:max-w-2xl group-data-[drawer-direction=bottom]/drawer:max-w-2xl group-data-[drawer-direction=top]/drawer:max-h-[80dvh] group-data-[drawer-direction=bottom]/drawer:max-h-[80dvh]",
+  },
+  lg: {
+    side: "group-data-[drawer-direction=left]/drawer:w-[min(32rem,calc(100vw-1rem))] group-data-[drawer-direction=right]/drawer:w-[min(32rem,calc(100vw-1rem))]",
+    sheet:
+      "group-data-[drawer-direction=top]/drawer:max-w-3xl group-data-[drawer-direction=bottom]/drawer:max-w-3xl group-data-[drawer-direction=top]/drawer:max-h-[80dvh] group-data-[drawer-direction=bottom]/drawer:max-h-[80dvh]",
+  },
+  xl: {
+    side: "group-data-[drawer-direction=left]/drawer:w-[min(40rem,calc(100vw-1rem))] group-data-[drawer-direction=right]/drawer:w-[min(40rem,calc(100vw-1rem))]",
+    sheet:
+      "group-data-[drawer-direction=top]/drawer:max-w-5xl group-data-[drawer-direction=bottom]/drawer:max-w-5xl group-data-[drawer-direction=top]/drawer:max-h-[80dvh] group-data-[drawer-direction=bottom]/drawer:max-h-[80dvh]",
+  },
+  "2xl": {
+    side: "group-data-[drawer-direction=left]/drawer:w-[min(48rem,calc(100vw-1rem))] group-data-[drawer-direction=right]/drawer:w-[min(48rem,calc(100vw-1rem))]",
+    sheet:
+      "group-data-[drawer-direction=top]/drawer:max-w-6xl group-data-[drawer-direction=bottom]/drawer:max-w-6xl group-data-[drawer-direction=top]/drawer:max-h-[80dvh] group-data-[drawer-direction=bottom]/drawer:max-h-[80dvh]",
+  },
+  full: {
+    side: "group-data-[drawer-direction=left]/drawer:w-full group-data-[drawer-direction=right]/drawer:w-full",
+    sheet:
+      "group-data-[drawer-direction=top]/drawer:max-w-none group-data-[drawer-direction=bottom]/drawer:max-w-none group-data-[drawer-direction=top]/drawer:max-h-[calc(100dvh-1rem)] group-data-[drawer-direction=bottom]/drawer:max-h-[calc(100dvh-1rem)]",
+  },
+};
+
 export type DrawerContentProps = JSX.HTMLAttributes<HTMLDivElement> & {
   /** Show the close button in the top corner. Default true. */
   showClose?: boolean;
   /** Accessible name of the close button. Default "Close". */
   closeLabel?: string;
+  /** Panel width preset. Default "default". */
+  size?: DrawerSize;
+  /** Draw the border around the panel. Default true. */
+  bordered?: boolean;
+  /** Drop the panel fill and shadow. Default false. */
+  transparent?: boolean;
 };
 
 /*
@@ -87,7 +142,18 @@ export type DrawerContentProps = JSX.HTMLAttributes<HTMLDivElement> & {
  */
 export function DrawerContent(props: DrawerContentProps) {
   const labels = useLabels("drawer");
-  const rest = omit(props, "class", "children", "showClose", "closeLabel");
+  const rest = omit(
+    props,
+    "class",
+    "children",
+    "showClose",
+    "closeLabel",
+    "size",
+    "bordered",
+    "transparent",
+  );
+  const size = () => props.size ?? "default";
+  const bordered = () => props.bordered ?? true;
   return (
     <D.Portal>
       <D.Overlay data-slot="drawer-backdrop" class={drawerScrimClass} />
@@ -99,15 +165,24 @@ export function DrawerContent(props: DrawerContentProps) {
           "data-[drawer-direction=right]:inset-y-0 data-[drawer-direction=right]:right-0",
           "data-[drawer-direction=top]:inset-x-0 data-[drawer-direction=top]:top-0 data-[drawer-direction=top]:justify-center",
           "data-[drawer-direction=bottom]:inset-x-0 data-[drawer-direction=bottom]:bottom-0 data-[drawer-direction=bottom]:justify-center",
+          // my-lockers additions: `full` side panels fill the wrapper so the scrollbar never clips them.
+          props.size === "full" &&
+            "data-[drawer-direction=left]:w-full data-[drawer-direction=right]:w-full",
         )}
       >
         <div
           data-slot="drawer-content"
+          data-size={size()}
+          data-bordered={bordered() ? "" : undefined}
+          data-transparent={props.transparent ? "" : undefined}
           class={cn(
             "relative flex flex-col overflow-hidden rounded-3xl border border-border bg-popover text-popover-foreground shadow-xl",
-            "group-data-[drawer-direction=left]/drawer:w-[min(24rem,calc(100vw-1rem))] group-data-[drawer-direction=right]/drawer:w-[min(24rem,calc(100vw-1rem))]",
-            "group-data-[drawer-direction=top]/drawer:max-h-[80dvh] group-data-[drawer-direction=top]/drawer:w-full group-data-[drawer-direction=top]/drawer:max-w-xl",
-            "group-data-[drawer-direction=bottom]/drawer:max-h-[80dvh] group-data-[drawer-direction=bottom]/drawer:w-full group-data-[drawer-direction=bottom]/drawer:max-w-xl",
+            "group-data-[drawer-direction=top]/drawer:w-full group-data-[drawer-direction=bottom]/drawer:w-full",
+            drawerSizes[size()].side,
+            drawerSizes[size()].sheet,
+            // my-lockers additions: borderless / transparent panel options.
+            !bordered() && "border-0",
+            props.transparent && "bg-transparent shadow-none",
             props.class,
           )}
           {...rest}

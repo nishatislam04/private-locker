@@ -1,0 +1,108 @@
+/*
+ * my-lockers project design foundation — single source of truth for brand, wide
+ * type/spacing tokens, the handwritten accent face and the page shell.
+ *
+ * Imported last in src/styles.css, after AshlarUI's globals. Stock Ashlar
+ * components stay intact; screens opt into these tokens or the project's
+ * additive component variants (see .agents/skills/ui-design/).
+ *
+ * Brand story: a private vault should feel calm, private and trustworthy. Deep
+ * petrol teal carries the brand (trust + quiet security) on a neutral ground;
+ * status colours keep their universal meaning (green success, amber warning,
+ * red destructive, blue info).
+ */
+
+/* Vault accent preset, using Ashlar's runtime accent roles (data-accent on <html>). */
+html[data-accent="vault"],
+[data-accent="vault"] {
+  --primary: oklch(52% 0.088 203);
+  --primary-hover: oklch(48.5% 0.088 203);
+  --primary-active: oklch(45% 0.088 203);
+  --primary-foreground: oklch(100% 0 0);
+  --primary-subtle: oklch(52% 0.088 203 / 0.1);
+  --primary-subtle-hover: oklch(52% 0.088 203 / 0.16);
+  --primary-border: oklch(52% 0.088 203 / 0.32);
+  --primary-text: oklch(47.5% 0.088 203);
+  --ring: oklch(52% 0.088 203);
+  --selection: oklch(52% 0.088 203 / 0.22);
+}
+
+html[data-accent="vault"].dark,
+.dark [data-accent="vault"] {
+  --primary: oklch(68% 0.09 205);
+  --primary-hover: oklch(71.5% 0.09 205);
+  --primary-active: oklch(75% 0.09 205);
+  --primary-foreground: oklch(10% 0 0);
+  --primary-subtle: oklch(68% 0.09 205 / 0.16);
+  --primary-subtle-hover: oklch(68% 0.09 205 / 0.24);
+  --primary-border: oklch(68% 0.09 205 / 0.42);
+  --primary-text: oklch(68% 0.09 205);
+  --ring: oklch(68% 0.09 205);
+  --selection: oklch(68% 0.09 205 / 0.4);
+}
+
+@theme {
+  /*
+   * Wide type scale. Each step is fluid (mobile → wide desktop) so screens can use
+   * one class instead of per-viewport overrides. Stock Ashlar text-ui steps stay
+   * untouched for stock component looks.
+   */
+  --text-display: clamp(2.25rem, 1.65rem + 2.6vw, 4.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 600;
+
+  --text-title: clamp(1.75rem, 1.45rem + 1.25vw, 2.75rem);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 600;
+
+  --text-section: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --text-section--line-height: 1.2;
+  --text-section--letter-spacing: -0.012em;
+  --text-section--font-weight: 600;
+
+  --text-item: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-item--line-height: 1.3;
+  --text-item--letter-spacing: -0.008em;
+
+  --text-body: clamp(0.9375rem, 0.88rem + 0.2vw, 1.0625rem);
+  --text-body--line-height: 1.6;
+
+  --text-label: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+  --text-label--line-height: 1.35;
+
+  --text-meta: clamp(0.8125rem, 0.8rem + 0.06vw, 0.875rem);
+  --text-meta--line-height: 1.4;
+
+  /* Caveat, loaded in src/styles.css; an accent face for short human notes and labels. */
+  --text-hand: clamp(1.375rem, 1.15rem + 0.9vw, 2rem);
+  --text-hand--line-height: 1.15;
+  --font-hand:
+    "Caveat Variable", "Caveat", "Segoe Print", "Bradley Hand", cursive;
+
+  /* Wide spacing scale by relationship; spaces stay on the 4px grid and grow with the viewport. */
+  --spacing-related: clamp(0.5rem, 0.45rem + 0.2vw, 0.75rem);
+  --spacing-group: clamp(1rem, 0.9rem + 0.4vw, 1.5rem);
+  --spacing-section: clamp(2rem, 1.6rem + 1.2vw, 3.5rem);
+  --spacing-page: clamp(2.5rem, 2rem + 2vw, 5rem);
+
+  /* Content width for the wide desktop page shell; stock max-w-page stays 76rem. */
+  --container-wide: 100rem;
+}
+
+:root {
+  /* Page shell: ~95% content width on a 390px phone (10px gutters) and wide on desktop. */
+  --page-max-width: 100rem;
+  --page-gutter: clamp(0.625rem, 2.4vw, 2.5rem);
+  --page-pad-block: clamp(1.5rem, 1.25rem + 2vw, 4rem);
+}
+
+/* The standard page shell: wide desktop container, near-full-width mobile with small x gutters. */
+@utility page-shell {
+  width: 100%;
+  max-width: calc(var(--page-max-width) + 2 * var(--page-gutter));
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+  padding-block: var(--page-pad-block);
+}

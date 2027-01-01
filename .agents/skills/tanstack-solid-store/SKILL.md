@@ -5,9 +5,9 @@ description: Use TanStack Solid Store (@tanstack/solid-store) for reactive exter
 
 # TanStack Solid Store (project-local guide)
 
-> **Status:** `@tanstack/solid-store@0.11.3` is declared in `package.json` but **not installed yet** and ships no package-bundled agent skill. This guide is distilled from the official Solid quick start (`https://tanstack.com/store/latest/docs/framework/solid/quick-start.md`) and the published type declarations. Inspect `node_modules/@tanstack/solid-store/dist/*.d.ts` after `bun install`.
+> **Status (Solid 2 blocker):** `@tanstack/solid-store@0.11.3` is installed but its Solid bindings import Solid 1 runtime APIs (`createComponent` from `solid-js/web`, `createComputed`, etc.), so **do not import `@tanstack/solid-store` directly in this Solid 2 app**. The framework-agnostic core `@tanstack/store` is installed transitively and can be adapted; for UI state prefer Solid 2 `createSignal` / `createStore` unless you explicitly need TanStack Store.
 >
-> **Solid 2 check:** the published `peerDependencies` currently say `solid-js: ^1.6.0`. This repo runs Solid 2 (`^2.0.6`). Validate after installing and follow the Solid 2 rules in `AGENTS.md`; do not copy Solid 1 idioms into app code.
+> This guide describes the upstream adapter API from the official docs (`https://tanstack.com/store/latest/docs/framework/solid/quick-start.md`) and published declarations. Treat it as reference for adapting core `@tanstack/store`; translate Solid 1 idioms to the Solid 2 rules in `AGENTS.md` (`onSettled`, `<Context value>`, no `solid-js/web` subpath, no `solid-js/store`).
 
 ## What this package is
 

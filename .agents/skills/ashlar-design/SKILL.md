@@ -5,6 +5,8 @@ description: Design and motion rules for AshlarUI screens, from one control to a
 
 # AshlarUI design and motion
 
+> **my-lockers project override:** this repo intentionally replaces the stock density (32px controls, 13px text), hairline/divider separators, and tinted tray/panel surfaces below with the large, spacious, spacing-led, plain-surface direction in `AGENTS.md` §3 and `.agents/skills/ui-design/SKILL.md`. Where this file conflicts with those project rules, the project rules win. Use this skill for motion tokens/state guidance, review method, and general craft; use `ashlar-ui` for component mechanics.
+
 `skills/ashlar-ui/SKILL.md` covers how to write a component: Solid 2, prop contracts, tokens and the Kobalte boundary. This skill covers how things should **look and move** once they are composed: pages, blocks, templates and the motion between states.
 
 The house look is a calm, dense desktop tool: neutral surfaces, one hairline language, colour only where it means something, and motion that shows where things come from and go to, then gets out of the way.

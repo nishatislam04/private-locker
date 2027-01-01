@@ -23,6 +23,10 @@ const wellVariants = cva(
         default:
           "h-8 gap-1.5 rounded-lg ps-2.5 pe-1 text-ui [&_[data-slot=search-icon]]:size-4",
         lg: "h-9 gap-2 rounded-lg ps-3 pe-1 text-ui-lg [&_[data-slot=search-icon]]:size-4",
+        // my-lockers additions: roomy touch + wide-UI sizes.
+        xl: "h-11 gap-2.5 rounded-lg ps-4 pe-1.5 text-body [&_[data-slot=search-icon]]:size-5",
+        "2xl":
+          "h-12 gap-3 rounded-xl ps-4.5 pe-2 text-body sm:h-13 sm:ps-5 [&_[data-slot=search-icon]]:size-5",
       },
       shape: { default: "", pill: "rounded-full" },
     },
@@ -81,8 +85,14 @@ export function SearchField(props: SearchFieldProps) {
     "shortcut",
     "placeholder",
   );
-  const btn = () =>
-    size() === "xs" ? "size-5" : size() === "lg" ? "size-7" : "size-6";
+  const btn = () => {
+    const s = size();
+    if (s === "xs") return "size-5";
+    if (s === "lg") return "size-7";
+    if (s === "xl") return "size-8 [&_svg]:size-4";
+    if (s === "2xl") return "size-9 [&_svg]:size-4 sm:size-10";
+    return "size-6";
+  };
   return (
     <div
       data-slot="search-field"

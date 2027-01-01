@@ -67,6 +67,9 @@ const track = cva(
         sm: "frame-control-md frame-p-1",
         default: "frame-control frame-p-1",
         lg: "frame-control frame-p-1",
+        // my-lockers additions: wide-UI track sizes.
+        xl: "frame-control frame-p-1",
+        "2xl": "frame-xl frame-p-1.5",
       },
     },
   },
@@ -81,6 +84,9 @@ const item = cva(
         sm: "h-5 px-2.5 text-ui-sm",
         default: "h-6 px-3 text-ui",
         lg: "h-7 px-3.5 text-ui-lg [&_svg]:size-4",
+        // my-lockers additions
+        xl: "h-9 px-4 text-body [&_svg]:size-4",
+        "2xl": "h-10 px-5 text-body sm:h-11 [&_svg]:size-5",
       },
     },
   },

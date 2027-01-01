@@ -42,6 +42,15 @@ export const buttonVariants = cva(
           "size-6 rounded-control-sm active:scale-94 [&_svg:not([class*='size-'])]:size-3.5",
         "icon-sm": "size-7 rounded-control-md active:scale-94",
         "icon-lg": "size-9 active:scale-94",
+        // my-lockers additions: tiny compact controls + a wide responsive hero size.
+        "2xs":
+          "h-5 gap-1 rounded-control-sm px-1.5 text-ui-2xs has-data-[icon=inline-end]:pe-1 has-data-[icon=inline-start]:ps-1 [&_svg:not([class*='size-'])]:size-3",
+        "2xl":
+          "h-12 gap-2.5 px-6 text-body sm:h-13 sm:px-8 has-data-[icon=inline-end]:pe-5 has-data-[icon=inline-start]:ps-5 sm:has-data-[icon=inline-end]:pe-7 sm:has-data-[icon=inline-start]:ps-7 [&_svg:not([class*='size-'])]:size-5",
+        "icon-2xs":
+          "size-5 rounded-control-sm active:scale-94 [&_svg:not([class*='size-'])]:size-3",
+        "icon-2xl":
+          "size-12 active:scale-94 sm:size-13 [&_svg:not([class*='size-'])]:size-5",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

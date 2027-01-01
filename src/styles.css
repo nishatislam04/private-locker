@@ -5,3 +5,7 @@
 @import "@fontsource-variable/inter/index.css";
 @import "@fontsource-variable/geist-mono/index.css";
 @import "@fontsource-variable/newsreader/index.css";
+/* my-lockers handwritten accent face (Caveat), exposed as --font-hand / font-hand. */
+@import "@fontsource-variable/caveat/index.css";
+/* my-lockers project tokens + page shell; keep last so it wins over stock tokens. */
+@import "@/styles/project.css";

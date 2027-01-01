@@ -10,7 +10,7 @@ Read this file before editing. Project skills live in `.agents/skills/` and are 
 
 This is a **learning project** for the user: they are learning **SolidJS 2**, **IndexedDB**, and **client-side security**. The app is a local-only secure vault (no backend, no auth service).
 
-- **AI owns UI, design, and motion.** When asked for a screen, component, interaction, or visual change, build a modern, responsive, accessible, polished, animated UI end-to-end with SolidJS 2 + AshlarUI. Reuse existing project components/helpers, pick sensible layout and motion, check it in light/dark and at 390px, and run the checks. Do not hand the design work back to the user.
+- **AI owns UI, design, and motion.** When asked for a screen, component, interaction, or visual change, build a modern, responsive, accessible, polished, animated UI end-to-end with SolidJS 2 + AshlarUI. Reuse existing project components/helpers, pick sensible layout and motion following the project UI direction in §3, check it in light/dark at wide desktop, tablet, and 390px, and run the checks. Do not hand the design work back to the user.
 - **The user owns business logic.** Unless the user **explicitly asks** you to implement or change it, do **not** write or rewrite:
   - IndexedDB / storage persistence and schema (`idb`, `src/docs/storage/`),
   - cryptography, key derivation, encryption/decryption,
@@ -31,8 +31,10 @@ This is a **learning project** for the user: they are learning **SolidJS 2**, **
 - Storage notes: `src/docs/storage/indexedb-storage.md`
 - Current feature UI: `src/components/lock-screen.tsx`, `src/components/vault-home/*`
 - Shared UI components: `src/components/ui/*` (AshlarUI registry components + project components)
-- Design tokens: `src/styles/ashlar/*`, imported from `src/styles.css` (Tailwind v4)
-- Motion/presence helpers: `src/lib/motion.ts`, `src/lib/presence.ts`, `src/lib/glide.tsx`, `src/lib/drawer-motion.ts`
+- **Project UI design skill: `.agents/skills/ui-design/SKILL.md`** (read before any UI work; overrides conflicting stock Ashlar design defaults)
+- Design tokens: `src/styles/ashlar/*` (Ashlar stock) + `src/styles/project.css` (project foundation: `vault` accent, wide type/spacing scale, `font-hand`, `.page-shell`), imported from `src/styles.css` (Tailwind v4)
+- Motion/presence helpers: `src/lib/motion.ts`, `src/lib/presence.ts`, `src/lib/glide.tsx`, `src/lib/drawer-motion.ts`; per-screen motion map: `.agents/skills/ui-design/references/motion-map.md`
+- Loading & forms: `src/components/ui/skeleton.tsx` (Ashlar registry `Skeleton`/`SkeletonGroup`), `src/lib/form.tsx` (Solid 2 TanStack Form adapter over `@tanstack/form-core`)
 
 **Docs may contain legacy Solid 1 APIs.** For example, the requirements roadmap mentions `createResource` + `<Suspense>`, `<Index>`, `createEffect` timers, or `onMount`. Those notes are historical; this project is on Solid 2.0 and the rules below supersede them. Translate ideas to Solid 2 equivalents (`createMemo` async + `<Loading>`, `<For keyed={false}>`, `onSettled`, two-function `createEffect`, etc.).
 
@@ -113,46 +115,68 @@ Solid components run **once**; there is no re-render. Solid is **not React**, an
 
 ## 3. UI, design, and motion (AshlarUI)
 
-AshlarUI is the house design system: Solid 2.0 components on Kobalte, Tailwind v4 tokens, motion rules, and a shadcn registry. Read `.agents/skills/ashlar-ui/SKILL.md` (component conventions, tokens, Kobalte boundary, async pitfalls) and `.agents/skills/ashlar-design/SKILL.md` (screens, density, colour, motion, review checklist) before UI work. References live in `.agents/skills/ashlar-design/references/{motion,blocks,pages}.md`.
+AshlarUI is the house design system: Solid 2.0 components on Kobalte, Tailwind v4 tokens, motion rules, and a shadcn registry. **Before any UI work, read the project UI skill `.agents/skills/ui-design/SKILL.md`**, then `.agents/skills/ashlar-ui/SKILL.md` (component conventions, tokens, Kobalte boundary, async pitfalls) and `.agents/skills/ashlar-design/SKILL.md` (screens and motion; references in `.agents/skills/ashlar-design/references/{motion,blocks,pages}.md`).
 
-### Components and the registry
+**Precedence:** `.agents/skills/ui-design/SKILL.md` and this section define the `my-lockers` look: **big, spacious, clean, minimal, plain-surfaced, and spacing-led**. Where the stock `ashlar-design` skill says otherwise (13px text / 32px desktop density, hairlines or dividers as separators, tinted trays/panels), the project rules win. Ashlar's library mechanics (Solid 2 conventions, prop contracts, Kobalte boundary, locale, tokens, registry installs, motion helpers) still apply.
 
-- Existing components live in `src/components/ui/` and must be reused where they fit. Never build a lookalike of a component that already exists.
-- For a missing official component, install it from the AshlarUI registry instead of hand-writing it:
+### Components: extend additively, install only via the registry
+
+**Hard rule — extend AshlarUI, never hardcode its stock look.**
+
+- Existing components live in `src/components/ui/` and must be reused where they fit. Never build a lookalike of a component that already exists. Check existing props and variants first.
+- When a requirement needs a look or size the stock component does not support — a tiny button, a wider dialog or drawer, a borderless card, borderless list rows, a larger input — **add an additive variant value or typed prop to that component**, plugin-style. Examples: add a `"2xs"` key to `Button`'s `size` variants; add `xl` / `2xl` to `DialogContent`'s `size`; add a `size` prop to `DrawerContent`; use existing additive props like `Card`'s `bordered={false}`.
+- Extensions must preserve every existing variant, default, and consumer. Add new keys/props with defaults that keep current behavior; never rewrite an existing variant's classes or change a default to achieve a new look. If an existing screen's appearance would change, or the right API is unclear, stop and ask.
+- **Do not hardcode feature-level overrides that fight a component's visual style.** No `class="h-6 px-1 text-[10px]"` on a `Button` to fake a tiny size; no `class="max-w-5xl"` on `DialogContent` to fake a wide dialog; no `[&_...]` selectors into component internals; no `!` overrides or arbitrary colors/radii. The documented `class` prop is for layout placement only (`w-full`, margins, grid/flex placement), never for repainting, retyping, re-rounding, or resizing a component's intrinsic look.
+- Implement extensions through the component's existing patterns: `cva` variants, typed props, semantic tokens, `cn()` merging, `data-slot` / state attributes, Kobalte boundary (no leaked Kobalte props), locale labels, and accessibility. Keep additions grouped with a short comment (for example `// my-lockers additions`) so registry updates are easy to merge. See `.agents/skills/ui-design/references/component-extensions.md` for recipes and good/bad examples.
+
+**Hard rule — official AshlarUI registry installs only.**
+
+- For a missing official component, use the official registry path from this repo only:
   - Search/list: `bunx shadcn@latest search @ashlar --limit 20`
-  - Add: `bunx shadcn@latest add @ashlar/<name>` (or use the `shadcn` MCP server)
+  - Add: `bunx shadcn@latest add @ashlar/<name>` (or the `shadcn` MCP server)
   - Docs: <https://ashlarui.com/llms.txt> and `https://ashlarui.com/docs/<name>.md`
   - Registry URL pattern: `https://ashlarui.com/r/<name>.json` (already configured as `@ashlar` in `components.json`)
-- Use `bunx`, never `npx` (PowerShell blocks `npx.ps1`).
+- **Never hand-write, copy from docs, or improvise an AshlarUI component from scratch** as a fallback — including lookalike wrappers or partial substitutes. Use `bunx`, never `npx` (PowerShell blocks `npx.ps1`).
+- **If the component cannot be found or the install fails, stop and tell the user.** Report what component was needed, the exact command or MCP call tried, and the error/output. Do not build a custom substitute; wait for the user's decision on how to proceed.
 - `components.json` is official generated output (`shadcn init`) and already has the `@ashlar` registry. **Do not hand-edit it and do not rerun `shadcn init`** — init tries to install React dependencies (`react-aria-components`, `lucide-react`, etc.) that do not belong here and can overwrite the config. For the same reason do not run `shadcn mcp init --client opencode`; MCP is already configured in `.zed/settings.json`.
 - After adding a component, keep it inside the token system and follow the existing project conventions. Do not add React dependencies or React bindings.
 
 ### Design tokens and look
 
-Colours come **only** from theme tokens (`src/styles/ashlar/*`); `strict-tokens` removes Tailwind's default palette, so classes like `bg-zinc-100` or `text-green-600` produce nothing.
+Colours come **only** from theme tokens; `strict-tokens` removes Tailwind's default palette, so classes like `bg-zinc-100` or `text-green-600` produce nothing. The brand accent is the project **`vault`** preset: `data-accent="vault"` on `<html>` in `index.html`, with the roles (`--primary*`, `--ring`, `--selection`, light + dark) defined in `src/styles/project.css`. Other stock presets remain selectable through `data-accent`; change brand colours only there (and the favicon fill).
 
-| Role      | Use                                                                                                                                                                                 |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Surfaces  | `bg-background`, `bg-card`, `bg-popover` (opaque; anything floating or holding content)                                                                                             |
-| Fills     | `bg-secondary`, `bg-muted`, `bg-accent`, `bg-fill-active` (translucent hover/selected/track)                                                                                        |
-| Solids    | `bg-primary text-primary-foreground`, hover `bg-primary-hover`, press `bg-primary-active` (never `/90`)                                                                             |
-| Text      | `text-foreground`, `text-muted-foreground`; coloured text on a light ground uses `-text` roles (`text-destructive-text`)                                                            |
-| Status    | `success`, `warning`, `destructive`, `info`, each with `-subtle` and `-text`                                                                                                        |
-| Charts    | `var(--chart-1)` …                                                                                                                                                                  |
-| Elevation | `shadow-raised` (cards/controls), `shadow-surface` (popovers/menus), `shadow-xl` (dialogs), `shadow-well` (fields/tracks), `shadow-chip` (keys). **Never border + shadow together** |
-| Radius    | Containers `frame-*` with `frame-p-*`, children `rounded-inner`; controls `rounded-control` (`-md` at sm, `-sm` at xs)                                                              |
-| Type      | UI text `text-ui` (13px), plus `text-ui-xs`, `text-ui-sm`, `text-ui-lg`                                                                                                             |
-| Focus     | `focus-visible:ring-2 focus-visible:ring-ring`                                                                                                                                      |
+| Role      | Use                                                                                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Surfaces  | `bg-background`, `bg-card`, `bg-popover` (opaque; true floating layers such as popovers/dialogs/drawers, not decorative section panels)                                                    |
+| Fills     | `bg-secondary`, `bg-muted`, `bg-accent`, `bg-fill-active` (translucent hover/selected/track states only — never a section background)                                                      |
+| Solids    | `bg-primary text-primary-foreground`, hover `bg-primary-hover`, press `bg-primary-active` (never `/90`)                                                                                    |
+| Text      | `text-foreground`, `text-muted-foreground`; coloured text on a light ground uses `-text` roles (`text-destructive-text`)                                                                   |
+| Status    | `success`, `warning`, `destructive`, `info`, each with `-subtle` and `-text`                                                                                                               |
+| Charts    | `var(--chart-1)` …                                                                                                                                                                         |
+| Elevation | `shadow-raised` (controls), `shadow-surface` (popovers/menus), `shadow-xl` (dialogs), `shadow-well` (fields/tracks), `shadow-chip` (keys). **Never border + shadow together**              |
+| Radius    | Containers `frame-*` with `frame-p-*`, children `rounded-inner`; controls `rounded-control` (`-md` at sm, `-sm` at xs)                                                                     |
+| Type      | Stock components keep Ashlar `text-ui` / `text-ui-xs/sm/lg`; project screens use the fluid wide scale `text-display/title/section/item/body/label/meta/hand` from `src/styles/project.css` |
+| Fonts     | Inter `font-sans` (UI/body), Newsreader `font-serif` (display/editorial), Geist Mono `font-mono` (secrets/codes), Caveat `font-hand` / `text-hand` (short handwritten accents)             |
+| Focus     | `focus-visible:ring-2 focus-visible:ring-ring`                                                                                                                                             |
 
-Composition rules:
+**Project foundation (`src/styles/project.css`, imported last in `src/styles.css`).** Single source for the brand accent, the fluid wide type scale, spacing by relationship (`gap-related/group/section/page` — also `p-*`, `space-y-*`, `m-*`), `--font-hand`, the wide `--container-wide` (100rem) and the `.page-shell` utility. `.page-shell` is the standard full-screen container: wide 100rem desktop with a `clamp()` gutter, and on a 390px phone ~95% width (10px side gutters) with `--page-pad-block` vertical padding. Tune scale/gutters only in `project.css`; do not scatter arbitrary values or per-screen `max-w-*` wrappers.
 
-- **Neutral by default.** Selected/active states are neutral (`bg-fill-active text-foreground`, or a raised thumb), never accent-coloured text on an accent-tinted background. Colour carries status, data, or focus.
-- **One raised layer.** Page/shell is the ground; cards sit on it with `shadow-raised`; never a raised card inside a raised card, never tinted tray-in-card. Separate inside a surface with space or `divide-border-subtle` hairlines.
+Composition rules (project UI direction):
+
+- **Spacing is the separator.** Plain `bg-background` surfaces; separate sections, groups, and rows with whitespace and typographic hierarchy only. **No decorative borders, hairlines, `divide-*` rules, or tinted/tonal section backgrounds** (`bg-muted`, `bg-secondary`, `bg-accent`, `bg-well`, trays, alternating bands, gradients). Related heading + subtitle sit tight (so they read as one group); sections sit far apart. Functional outlines (inputs, focus cues, switches) and true floating layers are not section decoration. If a stock component hardcodes a decorative border/divider/tint you need to remove, add/extend a component variant or prop (e.g. `bordered={false}`, `separator="none"`, a `plain` variant) instead of hacking it at the call site.
+- **Big, spacious UI.** Use the screen: large responsive type hierarchy (display, page title, section, body, label, meta), varied weights, generous spacing/padding, roomy controls and touch targets (≥44px on touch). Use the installed faces deliberately: Inter for UI/body, Newsreader (serif) for display/editorial moments, Geist Mono for secrets/codes/keys/metadata, Caveat (`font-hand` / `text-hand`) for short human notes and annotations (never body copy or controls). Wide desktop gets wide `.page-shell` containers and multi-column layouts; mobile scales type/spacing down gracefully and wraps long text instead of clipping it. Don't default app screens to Ashlar's dense 13px/32px component baseline — use larger existing sizes or add larger size variants. Concrete starting scale: `.agents/skills/ui-design/SKILL.md`.
+- **Semantic colour only.** Plain neutral ground; the `vault` accent (`primary*`) for primary actions, links and focus; green = success, yellow/amber = warning, red = destructive/error, blue = info; neutral for selected states. Colour appears on compact meaningful elements (status badges, validation, alerts, focus, data), never as a whole-section tint or decoration; pair colour with text/icon; hold contrast in light and dark; use tokens only (no raw palette, hex, or arbitrary oklch — extend semantic tokens/variants when a role is missing).
+- **Skeleton loading first; minimal spinners.** For loading and content changes, prefer the installed Ashlar `Skeleton` (and `SkeletonGroup` for the busy status + delayed fade) over a spinner. Skeletons must **mirror the real layout and realistic expected item count** (e.g. render as many skeleton rows/cards as items expected, or the current known count); the user owns the data/count logic — accept counts or loading props from screens. Reserve the final layout size so content does not jump, use `line` for text rows, `shape="card"`/`circle` as needed, and keep pulse/sheen reduced-motion safe. A spinner is only for a tiny inline wait whose shape cannot be known (e.g. inside a submitting button). Prefer keeping stale content with `data-pending`/dimming for refreshes over clearing to skeletons.
+- **Forms.** Use TanStack Form through the project Solid 2 adapter `src/lib/form.tsx` (`createForm`, `form.Field`, `form.useSelector`, `form.Subscribe`) over `@tanstack/form-core`; style with Ashlar `Field`/`FieldLabel`/`FieldDescription`/`FieldError` and inputs. Never import `@tanstack/solid-form` directly (Solid 1 runtime). Form state/validation live in TanStack Form, not mirrored signals; validation rules and submit side effects stay user-owned business logic unless explicitly asked.
+- **Toast is open.** Toast appearance/layout has not been decided yet; do not invent an ad-hoc toast or add a toast component unprompted. Use existing inline `Alert`/`FieldError`/status feedback, or ask the user before building toast UI.
+- **Neutral by default.** Selected/active states stay neutral (`bg-fill-active text-foreground`, or a raised thumb), never accent-coloured text on an accent-tinted background.
+- **One raised layer, minimal boxes.** Page/shell is the ground; reserve raised/floating surfaces for true overlays (`shadow-surface` / `shadow-xl`) or controls that need affordance. Never box-in-a-box or nested raised cards; don't wrap ordinary page sections in cards. Prefer whitespace over a container.
 - **Quiet numbers.** Totals/counts stay foreground or muted; colour lives in delta chips/status badges. Use `tabular-nums` for anything changing or aligning.
-- **Desktop density.** 32px controls, 13px UI text, 4px grid, icon/label `gap-1.5`, groups `gap-2`, card padding `p-4`, sections `gap-6`. Two weights (`font-semibold` titles, `font-medium` labels/buttons, body normal); `tracking-tight` only from `text-xl` up. One left edge.
-- **Fit the container, not the viewport.** Blocks and templates use container queries (`@container`, `@xl:`, `@4xl:`) so they work in a frame, sidebar, or full page. At 390px content stacks without horizontal page scroll; wide tables scroll inside their own frame.
+- **Generous overlays and navigation.** Nav/header, dialogs, modals, and drawers should be big and roomy on desktop (add/use `xl`/`2xl`/wide/full size variants; use the extra width and height for a clear layout) and nearly full-width/full-height on mobile with scrollable bodies, reachable sticky actions, safe-area padding, and ≥44px touch targets. Extend component size props/variants — no per-use `max-w-*` hacks.
+- **Fit the container, not the viewport.** Blocks and templates use container queries (`@container`, `@xl:`, `@4xl:`) so they work in a frame, sidebar, or full page; full screens use responsive layout steps. At 390px (and 360px if tight) content stacks without horizontal page scroll; wide tables scroll inside their own frame; long words/secrets wrap.
 - **Copy.** Descriptions are one plain sentence (~12 words) saying what the thing is for — no stacked adjectives or colon lists.
-- **Light and dark both hold** contrast and visible-but-quiet hairlines.
+- **Light and dark both hold** contrast; any remaining functional hairline stays visible but quiet in both.
+- **Motion stays subtle and serves UX.** Polished, modern, minimal: hierarchy/spacing/type first, one purposeful transition where it shows causality. Never add spectacle, delay usability, or break keyboard/focus/touch behaviour for animation.
 
 ### Component contracts and accessibility
 
@@ -172,7 +196,7 @@ Use `motion`'s vanilla `animate()` on DOM refs — never a React binding. Reuse 
   - Durations: `instant` 120ms, `quick` 160ms, `standard` 220ms, `calm` 320ms, `slow` 420ms.
   - Springs: `SPRING_TABS` (tabs/segmented controls), `SPRING_THUMB` (other thumbs), `SPRING_PANEL` (panels/popovers/layout shifts). Use `createIndicatorMotion(...)` for indicators.
   - Overlay recipes: `popupMotion`, `tooltipMotion`, `dialogMotion`, `paletteMotion`, `backdropMotion`, `itemExitMotion`, `rowExitMotion`.
-- Read `.agents/skills/ashlar-design/references/motion.md` for the state guide and motion map before new/changed transitions.
+- Read `.agents/skills/ashlar-design/references/motion.md` for the state guide and motion map, and `.agents/skills/ui-design/references/motion-map.md` for the per-screen motion plan, before new/changed transitions.
 
 Rules:
 
@@ -189,8 +213,9 @@ Rules:
 
 Run `bun run dev`, open the app in a browser (Chrome DevTools MCP is configured for screenshots/console/accessibility if available), and inspect:
 
-- Light and dark themes; desktop stage width and 390px (no horizontal page scroll; tables scroll inside frame).
-- The eye lands on the screen's purpose first; no box-in-box, doubled edges, tinted trays, or orphaned headings; selected states are neutral; text fits; nothing important is duplicated.
+- Light and dark themes; wide desktop (1440px+, also sanity-check 1920px), tablet (~768px), and 390px mobile (no horizontal page scroll; tables scroll inside their own frame; long text wraps, nothing clipped).
+- The screen reads big, spacious, and calm: the eye lands on its purpose first; plain backgrounds; sections separated by space and type only (no decorative borders/dividers/tinted panels); heading + subtitle grouped tight; no box-in-box or orphaned headings; selected states neutral; semantic colour used only where it means something; nothing important duplicated.
+- Overlays/navigation: generous on desktop, near full-width/full-height on mobile; body scrolls; primary actions reachable; focus trapped and restored; touch targets comfortable.
 - Keyboard-only tab through the screen, check focus visibility/restoration, accessible names, and the accessibility tree.
 - Trigger motion including reversals mid-animation and unmount; check reduced-motion mode (`prefers-reduced-motion: reduce`); no flicker, overshoot, stuck hit blockers, or console errors/diagnostics.
 
@@ -198,18 +223,19 @@ Run `bun run dev`, open the app in a browser (Chrome DevTools MCP is configured 
 
 ## 4. TanStack libraries and skills
 
-Six TanStack Solid packages are declared in `package.json` at latest versions, but **they are not installed yet** at setup time (`node_modules`/`bun.lock` do not include them). Until they appear in `node_modules`, **do not import them**. Do not install packages unprompted; if a task needs one, check whether it is installed and ask/install appropriately.
+The TanStack packages are installed in `node_modules`, but most published **Solid adapters still target Solid 1 at runtime** (`onMount`, `createComputed`, `solid-js/web`, etc.), which do not exist in Solid 2 (`^2.0.6`). Only import an adapter marked Solid 2-native below, or use a project adapter over the framework-agnostic core package. Do not install packages unprompted; if a task needs one, check whether it is installed and ask/install appropriately.
 
-| Package                   | Declared version | Status / notes                                                                                                                                                                                   |
-| ------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `@tanstack/solid-form`    | `^1.33.6`        | Project-local skill; published peer says Solid 1 (`^1.9.9`) — validate after install                                                                                                             |
-| `@tanstack/solid-store`   | `^0.11.3`        | Project-local skill; published peer says Solid 1 (`^1.6.0`) — validate after install                                                                                                             |
-| `@tanstack/solid-table`   | `^9.3.8`         | Official Table v9 skills adapted into repo                                                                                                                                                       |
-| `@tanstack/solid-charts`  | `^1.7.2`         | Official Charts skills; compatibility package depending on `@tanstack/charts@1.7.2` (upstream README: new apps import from `@tanstack/charts/solid`; inspect installed exports before importing) |
-| `@tanstack/solid-pacer`   | `^0.25.0`        | Project-local skill; published peer says Solid 1 (`>=1.9.5`) — validate after install                                                                                                            |
-| `@tanstack/solid-hotkeys` | `^1.1.0`         | Official Solid skills; this adapter targets Solid 2                                                                                                                                              |
+| Package                   | Version   | Status / notes                                                                                                                                                                          |
+| ------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@tanstack/solid-form`    | `^1.33.6` | Installed but Solid 1 runtime — **do not import**. Use `createForm` from `@/lib/form` (project adapter over `@tanstack/form-core`)                                                      |
+| `@tanstack/form-core`     | `1.33.6`  | Framework-agnostic form engine; explicit dependency, wired to Solid 2 signals/effects in `src/lib/form.tsx`                                                                             |
+| `@tanstack/solid-store`   | `^0.11.3` | Installed but Solid 1 runtime (`solid-js/web`) — do not import directly. Use Solid 2 `createSignal`/`createStore` or adapt core `@tanstack/store`                                       |
+| `@tanstack/solid-table`   | `^9.3.8`  | Installed; Solid adapter uses Solid 1 APIs (`createComputed`, `solid-js/web` `memo`/`createComponent`) — Table v9 skills cover concepts/API; adapt or test before importing in app code |
+| `@tanstack/solid-charts`  | `^1.7.2`  | Installed; Solid adapter uses Solid 1 APIs (`solid-js/web`, `onMount`) — Charts skills cover concepts/API; adapt or test before importing                                               |
+| `@tanstack/solid-pacer`   | `^0.25.0` | Installed; Solid adapter uses Solid 1 APIs (`solid-js/web` in provider) — do not import directly; adapt core `@tanstack/pacer` if needed                                                |
+| `@tanstack/solid-hotkeys` | `^1.1.0`  | Solid 2-native (peer `^2.0.0`) — safe to use directly                                                                                                                                   |
 
-**Solid 2 compatibility check:** the published peer ranges for Form, Store, Pacer, and Charts still declare Solid 1.x, while this app runs Solid 2 (`^2.0.6`). Only `@tanstack/solid-hotkeys@1.1.0` targets Solid 2. After `bun install`, inspect `node_modules/@tanstack/*/dist/*.d.ts` and test the integration; follow Solid 2 rules in this file even when package docs/skills show Solid 1 idioms (`onMount`, `<Index>`, `solid-js/web`, etc.).
+**Solid 2 compatibility check:** before importing any other `@tanstack/solid-*` module, grep its `dist` for `solid-js/web`, `onMount`, `createComputed`, `mergeProps`, or `useContext` patterns that differ from Solid 2 exports. Follow Solid 2 rules in this file even when package docs/skills show Solid 1 idioms (`onMount`, `<Index>`, `solid-js/web`, etc.).
 
 ### When to load which skill
 
@@ -220,9 +246,9 @@ Six TanStack Solid packages are declared in `package.json` at latest versions, b
 - **Charts** (`.agents/skills/` — 12 official skills): read `design-a-chart` first to pick an honest visualization, then the relevant ones: `design-responsive-charts`, `prepare-chart-data`, `compose-marks-and-views`, `configure-scales-guides-color`, `build-chart-interactions`, `coordinate-charts-with-tanstack`, `update-and-animate-charts`, `ship-accessible-charts`, `debug-and-verify-charts`, `extend-tanstack-charts`, `migrate-to-tanstack-charts`. Some skill text describes Solid 1 lifecycle; adapt to Solid 2. Solid adapter docs: <https://tanstack.com/charts/latest/docs/framework/solid/adapter.md>.
 - **Hotkeys** (`.agents/skills/hotkeys-core`, `solid-hotkeys`, `app-hotkeys`): use `@tanstack/solid-hotkeys` for keyboard shortcuts and keydown/keyup handling instead of ad-hoc window listeners. `solid-hotkeys` is the Solid 2 adapter (`createHotkey`, `createHotkeys`, `HotkeysProvider`, `createFormatForDisplay`/`createFormatForAria`, recording); `hotkeys-core` covers matching/focus/input rules; `app-hotkeys` covers app-wide catalogs, rebinding, conflicts, and cheat sheets. Pass reactive options as accessors; keep element targets in signals; register inside a component that owns the element (not a ref callback).
 - **Form / Store / Pacer** — project-local guides (these packages ship no bundled agent skill; guides are distilled from official docs/declarations):
-  - `tanstack-solid-form`: `createForm(() => ({ ... }))`, `form.Field` with field accessor (`field()`), validation, arrays; keep forms in TanStack Form, not mirrored signals.
-  - `tanstack-solid-store`: `createStore`/`createAtom` from `@tanstack/solid-store` (re-exports core `@tanstack/store`; not `solid-js`'s store), `useSelector`, `useAtom`, `createStoreContext`.
-  - `tanstack-solid-pacer`: `createDebouncer`/`createDebouncedValue`/`createThrottledValue`/rate limiter/queuer/batcher and async variants; reactive options as accessors/getters; pending work cancels on owner disposal unless configured otherwise.
+  - `tanstack-solid-form`: import `createForm` from `@/lib/form` (Solid 2 adapter over `@tanstack/form-core`), not `@tanstack/solid-form`; `form.Field` with field accessor (`field()`), `form.useSelector`, `form.Subscribe`, validation, arrays; keep forms in TanStack Form, not mirrored signals.
+  - `tanstack-solid-store`: guide describes `createStore`/`createAtom` from `@tanstack/solid-store` — that adapter is Solid 1 runtime here, so use Solid 2 signals/`createStore` or adapt `@tanstack/store` core; don't import `@tanstack/solid-store` directly.
+  - `tanstack-solid-pacer`: guide describes `createDebouncer`/`createDebouncedValue`/`createThrottledValue`/rate limiter/queuer/batcher and async variants; the Solid adapter is Solid 1 runtime — adapt `@tanstack/pacer` core before using in app code.
 - Docs: `https://tanstack.com/<library>/latest/docs/framework/solid/...` (append `.md` for Markdown); use Context7 MCP or installed types for version-accurate API details.
 
 TanStack libraries are for **UI state/interaction**. Keep persistence, crypto, and lock/auth logic user-owned as described in the learning contract.
@@ -257,7 +283,7 @@ Rules:
 ## 6. Agent setup in this repo
 
 - **Shared instructions:** this `AGENTS.md`.
-- **Skills:** `.agents/skills/<name>/SKILL.md` (31 skills: Solid 2.0 ×3, AshlarUI ×2, TanStack Table ×8, TanStack Charts ×12, TanStack Hotkeys ×3, project-local TanStack Form/Store/Pacer ×3). Zed Agent and OpenCode auto-discover them and live-reload. Official Solid 2 skills also remain inside `node_modules/solid-js/skills/`; repo copies exist so `.agents` discovery works.
+- **Skills:** `.agents/skills/<name>/SKILL.md` (32 skills: Solid 2.0 ×3, AshlarUI ×2, project UI design ×1, TanStack Table ×8, TanStack Charts ×12, TanStack Hotkeys ×3, project-local TanStack Form/Store/Pacer ×3). Zed Agent and OpenCode auto-discover them and live-reload. Official Solid 2 skills also remain inside `node_modules/solid-js/skills/`; repo copies exist so `.agents` discovery works.
 - **MCP servers** are declared project-locally in `.zed/settings.json` under `context_servers` (tracked in git; active when the project is trusted in Zed):
   - `shadcn`: `bunx shadcn@latest mcp` — search/read/install components from `@ashlar` and `@shadcn`.
   - `context7`: remote `https://mcp.context7.com/mcp` — current library docs. Anonymous use works; add a `CONTEXT7_API_KEY` header if higher limits are needed.
@@ -279,7 +305,10 @@ Before reporting a change as done:
 - [ ] Business logic and `src/docs/**` were not touched unless explicitly requested; user patches/edits preserved.
 - [ ] Solid 2 rules followed; no React or Solid 1 APIs; no dev diagnostic codes suppressed.
 - [ ] AshlarUI components/tokens reused; no raw Tailwind palette; Kobalte API boundary respected.
-- [ ] Motion reuses project tokens/helpers, is interruption-safe, and respects reduced motion.
-- [ ] Checked in light + dark, desktop + 390px (no page-level horizontal scroll), keyboard + accessibility.
+- [ ] Component look changes were additive variants/props inside `src/components/ui/*` (no hardcoded stock-style overrides, existing variants/defaults untouched); missing components were installed only via the official `@ashlar` registry, or work stopped and the user was told.
+- [ ] Project UI direction followed: spacing-only separation with plain backgrounds (no decorative borders/dividers/tinted sections), tight heading/subtitle grouping, big responsive type and spacing, semantic colour, generous overlays/navigation.
+- [ ] Loading uses skeletons mirroring realistic item counts (not spinners or a single generic bar); forms use `@/lib/form` + Ashlar fields; project tokens (`vault` accent, wide type/spacing, `.page-shell`) used instead of one-off values.
+- [ ] Motion follows the per-screen map (`.agents/skills/ui-design/references/motion-map.md`), reuses project tokens/helpers, is interruption-safe, and respects reduced motion.
+- [ ] Checked in light + dark, wide desktop + tablet + 390px (no page-level horizontal scroll, long text wraps), keyboard + accessibility, overlays tested.
 - [ ] `bun run verify` passes; no lint/format/tooling config changed.
 - [ ] Final note says what changed, what remains user-owned (business logic/next steps), and anything you couldn't verify.

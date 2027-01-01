@@ -25,15 +25,25 @@ export const cardVariants = cva(
         outline: "bg-transparent",
         inset:
           "frame-2xl frame-inset-1.5 gap-0 rounded-2xl surface-tray p-1.5 dark:bg-card!",
+        // my-lockers additions: plain ground, no border or fill (separate with spacing + type).
+        plain: "bg-transparent",
       },
       bordered: {
         true: "border border-border",
         false: "border-0! [--frame-b:0px]",
       },
+      // my-lockers additions: strip the fill from any variant without changing its tone/outline.
+      transparent: {
+        true: "bg-transparent!",
+        false: "",
+      },
       size: {
         sm: "[--card-spacing:--spacing(3.5)]",
         default: "[--card-spacing:--spacing(5)]",
         lg: "[--card-spacing:--spacing(6)]",
+        // my-lockers additions: roomy responsive card padding.
+        xl: "[--card-spacing:--spacing(6)] sm:[--card-spacing:--spacing(8)]",
+        "2xl": "[--card-spacing:--spacing(8)] sm:[--card-spacing:--spacing(12)]",
       },
       interactive: {
         true: "cursor-pointer outline-none transition-[background-color,border-color,transform] duration-quick ease-ash hover:border-border-strong hover:bg-card/90 focus-key:focus-border motion-safe:active:scale-[0.985]",
@@ -59,6 +69,7 @@ export const cardVariants = cva(
       size: "default",
       interactive: false,
       selected: false,
+      transparent: false,
     },
   },
 );
@@ -77,19 +88,22 @@ export function Card(props: CardProps) {
     "class",
     "variant",
     "bordered",
+    "transparent",
     "size",
     "interactive",
     "selected",
     "as",
   );
   const Tag = dynamic(() => props.as ?? "div");
-  const bordered = () => props.bordered ?? true;
+  // my-lockers additions: the plain variant is borderless unless explicitly overridden.
+  const bordered = () => props.bordered ?? props.variant !== "plain";
   return (
     <Tag
       data-slot="card"
       data-size={props.size ?? "default"}
       data-variant={props.variant ?? "default"}
       data-bordered={bordered() ? "" : undefined}
+      data-transparent={props.transparent ? "" : undefined}
       data-selected={props.selected ? "" : undefined}
       class={cn(
         cardVariants({
@@ -98,6 +112,7 @@ export function Card(props: CardProps) {
           bordered: bordered(),
           interactive: props.interactive,
           selected: props.selected,
+          transparent: props.transparent,
         }),
         props.class,
       )}
@@ -122,15 +137,15 @@ export const CardPanel = part(
 );
 export const CardHeader = part(
   "card-header",
-  "grid auto-rows-min items-start gap-1.5 px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-(--card-spacing)",
+  "grid auto-rows-min items-start gap-1.5 px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-(--card-spacing) group-data-[size=xl]/card:gap-2 group-data-[size=2xl]/card:gap-2.5",
 );
 export const CardTitle = part(
   "card-title",
-  "font-heading text-ui-lg leading-snug font-semibold icon-bold group-data-[size=sm]/card:text-ui",
+  "font-heading text-ui-lg leading-snug font-semibold icon-bold group-data-[size=sm]/card:text-ui group-data-[size=xl]/card:text-item group-data-[size=2xl]/card:text-section",
 );
 export const CardDescription = part(
   "card-description",
-  "text-ui leading-relaxed text-pretty text-muted-foreground",
+  "text-ui leading-relaxed text-pretty text-muted-foreground group-data-[size=xl]/card:text-body group-data-[size=2xl]/card:text-body",
 );
 export const CardAction = part(
   "card-action",
@@ -138,7 +153,7 @@ export const CardAction = part(
 );
 export const CardFooter = part(
   "card-footer",
-  "flex items-center gap-2 px-(--card-spacing) [.border-t]:pt-(--card-spacing)",
+  "flex items-center gap-2 px-(--card-spacing) [.border-t]:pt-(--card-spacing) group-data-[size=xl]/card:gap-3 group-data-[size=2xl]/card:gap-4",
 );
 
 export type CardContentProps = DivProps & {
@@ -152,7 +167,10 @@ export function CardContent(props: CardContentProps) {
     <div
       data-slot="card-content"
       data-typeset={props.typeset === true ? "" : props.typeset || undefined}
-      class={cn("px-(--card-spacing)", props.class)}
+      class={cn(
+        "px-(--card-spacing) group-data-[size=xl]/card:text-body group-data-[size=2xl]/card:text-body",
+        props.class,
+      )}
       {...rest}
     />
   );

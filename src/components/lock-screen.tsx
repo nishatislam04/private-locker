@@ -1,4 +1,4 @@
-import { createSignal, Setter, Show, Signal } from "solid-js";
+import { createSignal, Setter, Show } from "solid-js";
 import { Lock } from "@lucide/solid";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Button } from "@/components/ui/button";

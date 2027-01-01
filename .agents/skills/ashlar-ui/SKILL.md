@@ -5,6 +5,8 @@ description: Build or change UI with AshlarUI, the SolidJS 2.0 component library
 
 # AshlarUI
 
+> **my-lockers project note:** the component mechanics below still apply, but this repo's visual direction is larger, more spacious, spacing-led, and plain-surfaced. Read `AGENTS.md` §3 and `.agents/skills/ui-design/SKILL.md` first; where stock design defaults below conflict with those project rules, the project rules win. Extend components additively (new variants/props) instead of hardcoding overrides.
+
 Dense, calm, accessible components for **SolidJS 2.0**, styled with **Tailwind CSS v4** tokens and built on **Kobalte** for behaviour. Components ship as a shadcn registry: install them, then the code is the app's own.
 
 This is Solid, not React. There are no hooks, no `useState`, no `useEffect`, no React bindings.
