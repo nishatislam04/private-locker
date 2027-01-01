@@ -86,12 +86,18 @@ const fieldGap: Record<ControlSize, string> = {
   sm: "gap-1.5",
   default: "gap-1.5",
   lg: "gap-2",
+  // my-lockers additions
+  xl: "gap-2",
+  "2xl": "gap-2.5",
 };
 const labelText: Record<ControlSize, string> = {
   xs: "text-ui-sm",
   sm: "text-ui",
   default: "text-ui",
   lg: "text-ui-lg",
+  // my-lockers additions
+  xl: "text-label",
+  "2xl": "text-body",
 };
 
 export type FieldProps = JSX.HTMLAttributes<HTMLDivElement> & {
@@ -228,7 +234,12 @@ export function FieldDescription(
     <p
       data-slot="field-description"
       id={field?.descriptionId}
-      class={cn("text-ui-sm text-pretty text-muted-foreground", props.class)}
+      class={cn(
+        "text-ui-sm text-pretty text-muted-foreground",
+        // my-lockers additions: keep help text readable under the wider control sizes.
+        "group-data-[size=xl]/field:text-ui group-data-[size=2xl]/field:text-ui",
+        props.class,
+      )}
       {...rest}
     />
   );
@@ -256,7 +267,12 @@ export function FieldError(props: FieldErrorProps) {
         data-slot="field-error"
         id={field?.errorId}
         role="alert"
-        class={cn("animate-rise text-ui-sm text-destructive-text", props.class)}
+        class={cn(
+          "animate-rise text-ui-sm text-destructive-text",
+          // my-lockers additions: match FieldDescription's wider-control step.
+          "group-data-[size=xl]/field:text-ui group-data-[size=2xl]/field:text-ui",
+          props.class,
+        )}
         {...rest}
       >
         {message()}

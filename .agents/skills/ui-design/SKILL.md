@@ -61,26 +61,20 @@ Installed faces (`src/styles.css`):
 - **Inter** (`font-sans`) — UI, body copy, controls, labels.
 - **Newsreader** (`font-serif`) — display/editorial moments, large headlines, pull quotes, reading passages. Use it deliberately for contrast, not on every label.
 - **Geist Mono** (`font-mono`) — secrets, passwords, codes, keys, tokens, tabular data, timestamps.
-- A handwritten face is **not installed**. Do not fake cursive with system fonts or add a font package without asking the user. Flag it if a design calls for one.
+- **Caveat** (`font-hand` / `text-hand`, `@fontsource-variable/caveat`) — the installed handwritten face for short human notes, annotations, and small personal accents. Never body copy, secrets, or controls; placement is decided per screen.
 
-Starting scale for the redesign (tune in tokens/utilities as the design system grows; prefer `clamp()` or responsive steps over one-off arbitrary values):
+**Project foundation tokens live in `src/styles/project.css`** (imported last in `src/styles.css`) — single source, edit only there:
 
-| Role                   | Wide desktop                                            | Mobile (~390px)                                        | Notes                                              |
-| ---------------------- | ------------------------------------------------------- | ------------------------------------------------------ | -------------------------------------------------- |
-| Display / hero         | 48–72px, tight tracking, semibold                       | 32–40px                                                | 1–2 lines, `text-balance`; serif optional          |
-| Page title (`h1`)      | 32–44px, semibold                                       | 26–32px                                                | One `h1` per screen                                |
-| Section heading (`h2`) | 22–28px, semibold                                       | 20–24px                                                | Tight with its subtitle                            |
-| Item title (`h3`)      | 18–22px, semibold/medium                                | 17–20px                                                |                                                    |
-| Body / UI text         | 16–18px, line-height 1.5–1.6                            | 15–16px                                                | Never below 14px for body copy                     |
-| Labels / buttons       | 14–16px, medium                                         | 14–15px                                                | Hero actions may go larger                         |
-| Meta / captions        | 13–14px                                                 | 12–13px                                                | Never below 12px for meaningful text               |
-| Controls               | 40–48px height (hero 48–56px)                           | ≥44px touch                                            | Use existing `lg`/`xl` or add larger size variants |
-| Spacing                | related 8–12 · group 16–24 · section 48–72 · page 48–96 | related 6–8 · group 12–16 · section 32–48 · page 24–32 | 4px grid; inside < between                         |
+- **Type scale** (fluid mobile → wide desktop; use the class, no per-viewport overrides): `text-display` (hero, ~36–68px), `text-title` (page `h1`, ~28–44px), `text-section` (`h2`, ~20–26px), `text-item` (`h3`, ~17–20px), `text-body` (~15–17px, lh 1.6), `text-label` (~14–15px), `text-meta` (~13–14px), `text-hand` (Caveat, ~22–32px). Each carries its line-height/tracking/weight; pair with weight utilities for contrast. Stock Ashlar `text-ui*` steps stay for component internals.
+- **Spacing by relationship**: `gap-related` (~8–12px), `gap-group` (~16–24px), `gap-section` (~32–56px), `gap-page` (~40–80px) — also usable as `p-*`, `space-y-*`, `m-*`. Related content < between groups < between sections.
+- **Page shell**: `.page-shell` on full-screen roots — wide 100rem desktop container, ~95% width on a 390px phone (10px side gutters), responsive block padding. For nested blocks inside a shell use container queries (`@container`, `@xl:`, `@4xl:`) and spacing tokens. Do not wrap screens in per-use `max-w-*` containers.
+- **Controls**: `lg` 36px, `xl` 44px, `2xl` 48px (52px at `sm`), plus `ControlSizeContext`; mobile touch targets ≥44px. Prefer existing/additive size variants over class overrides.
+- **Brand accent**: `data-accent="vault"` on `<html>` in `index.html`; roles live in `project.css` (light + dark): deep petrol teal `--primary`, hover/active steps, `--primary-foreground`, subtle/border/text, `--ring`, `--selection`. Use tokens by role — never hardcoded teal/hex/arbitrary oklch. Other Ashlar presets stay selectable via `data-accent`.
 
 - Use **weight contrast**, not weight everywhere: strong headings, medium labels/buttons, normal body. `tracking-tight` only for large headings.
 - Keep body and prose measures readable (roughly 55–75ch) even when the page shell is wide; let lists, toolbars, and multi-column layouts use the full width.
 - Add project tokens/utilities when a value repeats (type scale, spacing, surface). Don't scatter arbitrary sizes across feature files.
-- For large page type, if a component's default is too small (e.g. `Button` max `xl`, `Input` max `lg`, `DialogContent` max `lg`), add a new size variant to the component — never override with `class="h-..."` / `text-[...]` at the call site.
+- For large page type, use the additive component sizes already in place (`Button` `2xs`/`2xl`, `Input`/`Textarea`/`PasswordInput`/`SearchField`/`SegmentedControl`/`Field` up to `2xl`, `Card` `xl`/`2xl`, `DialogContent` `xl`/`2xl`/`full`, `DrawerContent` `sm`–`full`, `Alert` `lg`, `Badge` `2xs`–`2xl`). If a component still lacks the size, add a new variant — never override with `class="h-..."` / `text-[...]` at the call site. Full inventory: `references/component-extensions.md`.
 - Mobile:
   - Scale the type scale down a step or two; keep touch targets ≥44px.
   - Let headings and labels **wrap** (`text-balance`, `text-pretty`, normal wrapping); never clip essential labels or actions. Use line-clamp/truncate only when the full text is available another way.
@@ -88,15 +82,28 @@ Starting scale for the redesign (tune in tokens/utilities as the design system g
   - Stack columns into one clear reading order; tables scroll inside their own frame.
 - Wide screens: let the page shell use wide containers and multi-column or split compositions (e.g. heading/intro beside content, form fields in two columns inside a wide dialog) instead of stretching a single narrow column with dead margins.
 
+## 3a. Loading states: skeletons first
+
+- Prefer the installed Ashlar `Skeleton` (`src/components/ui/skeleton.tsx`, official registry) over spinners for loading and content changes — including small updates. `SkeletonGroup` provides `role="status"`, `aria-busy`, an accessible `label`, and a delayed fade so fast loads do not flash.
+- **Mirror reality:** render as many skeleton items as the real view expects (list rows/cards, fields, header/actions) with the final layout's spacing and sizes so content does not jump. Counts/loading state come from data the user owns: screens pass `loading`/`count` props or a placeholder count; do not invent domain data.
+- Use `line` for text rows (matches `1lh`), `shape="circle"` for avatars/icons, `shape="card"` for cards, `animation="sheen"` or `"pulse"` (both reduced-motion safe). Reserve min-heights for changing lines/errors.
+- Spinners only for small, shape-unknown inline waits (e.g. inside a submitting button) — `Spinner` stays available. For refreshes keep existing content with `data-pending`/dimming instead of replacing it with skeletons.
+- **Toast appearance/layout is intentionally still open (user decision):** do not invent ad-hoc toasts; use inline `Alert`/`FieldError`/status feedback or ask before building toast UI.
+
+## 3b. Forms
+
+- Form state and validation use **TanStack Form** via the project Solid 2 adapter `src/lib/form.tsx` (`createForm`, `form.Field`, `form.useSelector`, `form.Subscribe`) over `@tanstack/form-core`. Never import `@tanstack/solid-form` directly (Solid 1 runtime). See `.agents/skills/tanstack-solid-form/SKILL.md`.
+- Build visible fields with Ashlar `Field`, `FieldLabel`, `FieldDescription`, `FieldError` and sized inputs; pass `invalid` on `Field` and wire `value`/`onInput`/`onBlur` from the field accessor. Validation rules and submit effects stay user-owned business logic unless asked. Keep input editable without the bound value overwriting uncommitted typing; write rejected edits back explicitly.
+
 ## 4. Semantic colour
 
-Plain neutral ground makes colour meaningful. Use theme tokens only (no raw Tailwind palette, hex, or arbitrary `oklch`); if a semantic role is missing, add/extend tokens or a component variant centrally. A fuller colour system will land later — write semantic roles now so the palette can change in one place.
+Plain neutral ground makes colour meaningful. Use theme tokens only (no raw Tailwind palette, hex, or arbitrary `oklch`); if a semantic role is missing, add/extend tokens or a component variant centrally. The `vault` accent preset supplies primary actions/links/focus; status roles and neutral selection remain as below.
 
 - **Success / green** (`success*`): unlocked, saved, valid, complete.
 - **Warning / yellow-amber** (`warning*`): caution, expiring, risky but not blocked.
 - **Destructive / red** (`destructive*`): errors, failed validation, delete/lockout/danger actions.
 - **Info / blue** (`info*`): neutral notice, tips, informational callouts.
-- **Neutral** (`primary`, `foreground`, `muted`, `fill-active`): primary actions, selected/active states, structure.
+- **Accent & neutral** (`vault` `primary*`, `foreground`, `muted`, `fill-active`): primary actions/links/focus use the vault accent; selected/active states and structure stay neutral.
 - **Focus** (`ring`, focus utilities) and **data** (`chart-*`) keep their roles.
 - Colour appears on compact, meaningful elements (status badges, inline errors, alerts, destructive buttons, indicators). Never tint a whole section, row, or page to decorate or group it; don't use green/red for non-semantic emphasis.
 - Selected/active states stay neutral (`bg-fill-active`, raised thumb), never accent-coloured text on an accent-tinted background.
@@ -113,7 +120,7 @@ Plain neutral ground makes colour meaningful. Use theme tokens only (no raw Tail
 
 ## 6. Motion and UX
 
-- Follow `AGENTS.md` §3 motion rules and project helpers (`src/lib/motion.ts`, `presence.ts`, `glide.tsx`, `drawer-motion.ts`). The feel is **subtle, meaningful, modern**: one purposeful transition where it shows causality; instant/quiet for frequent toggles and hover. Exits faster than enters; interruption-safe; reduced motion shows every state.
+- Follow `AGENTS.md` §3 motion rules, project helpers (`src/lib/motion.ts`, `presence.ts`, `glide.tsx`, `drawer-motion.ts`), and the per-screen plan in `references/motion-map.md`. The feel is **subtle, meaningful, modern**: one purposeful transition where it shows causality; instant/quiet for frequent toggles and hover. Exits faster than enters; interruption-safe; reduced motion shows every state.
 - Beauty never excuses broken UX. Every interactive element has an accessible name, visible keyboard focus, correct keyboard model, and a ≥44px touch target on mobile. Cover loading, empty, error, disabled, and busy states; reserve space so nothing jumps; validate inline clearly; keep actions reachable on small screens.
 - For this secure vault: never leak a masked secret via accessible text while hidden; announce reveal/copy/delete feedback clearly; destructive actions keep a clear confirmation step.
 
@@ -122,10 +129,11 @@ Plain neutral ground makes colour meaningful. Use theme tokens only (no raw Tail
 - [ ] Existing components/variants reused; any unsupported look added as an **additive** variant/prop in `src/components/ui/` with existing variants/defaults untouched; no hardcoded stock-style overrides in feature files.
 - [ ] Missing components installed only via the official `@ashlar` registry; if not found or install failed, work stopped and the user was told.
 - [ ] Plain backgrounds; sections/groups/rows separated by space and typography only — no decorative borders, dividers, or tinted section fills; heading + subtitle grouped tight.
-- [ ] Big responsive type and controls; hierarchy uses size/weight/family contrast; installed faces used intentionally; mobile scales down, wraps long text, no clipping or horizontal page scroll; ≥44px touch targets.
-- [ ] Colour semantic and token-only (success green, warning amber/yellow, destructive red, info blue, neutral primary/selected); contrast holds in light and dark.
+- [ ] Big responsive type and controls using `project.css` tokens (`.page-shell`, `text-*` scale, `*-related/group/section/page`, `vault` accent); hierarchy uses size/weight/family contrast; installed faces used intentionally; mobile scales down, wraps long text, no clipping or horizontal page scroll; ≥44px touch targets.
+- [ ] Colour semantic and token-only (vault accent for primary/focus; success green, warning amber/yellow, destructive red, info blue; neutral selected); contrast holds in light and dark.
+- [ ] Loading uses `Skeleton`/`SkeletonGroup` mirroring realistic item counts and layout (not spinners); forms use `@/lib/form` + Ashlar fields; no ad-hoc toast UI.
 - [ ] Overlays/navigation generous on desktop, near full width/height on mobile; content uses the room; scroll, focus trap/restore, and reachable actions work.
-- [ ] Motion subtle, causal, interruption-safe, reduced-motion complete; no console diagnostics.
+- [ ] Motion follows `references/motion-map.md`: subtle, causal, interruption-safe, reduced-motion complete; no console diagnostics.
 - [ ] Checked light + dark at 1440px+, 768px, and 390px; keyboard-only pass; accessibility tree checked; `bun run verify` passes.
 
 ## 8. Stop and ask the user when
@@ -133,4 +141,5 @@ Plain neutral ground makes colour meaningful. Use theme tokens only (no raw Tail
 - An official component can't be found or its registry install fails (report what you tried + error).
 - A requested visual change needs a new dependency/font face or would change an existing variant/default/consumer.
 - A UI flow needs a business-logic decision (storage, crypto, lock/auth, data model) or the component contract is unclear.
+- Toast appearance/layout or another intentionally open design decision needs a direction.
 - Requirements conflict with these rules in a way that needs a taste/architecture decision.

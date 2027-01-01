@@ -2,11 +2,13 @@ import { createContext, useContext } from "solid-js";
 
 /**
  * Shared height scale for form controls, the same steps as Button:
- * `xs` 24px, `sm` 28px, `default` 32px, `lg` 36px. A Field (or a compound root)
- * publishes its size with `<ControlSizeContext value="sm">` and the controls
- * inside read it, so one prop sizes a whole row. A control's own `size` wins.
+ * `xs` 24px, `sm` 28px, `default` 32px, `lg` 36px, plus the project's wide-UI
+ * additions `xl` 44px and `2xl` 48px (52px from the sm breakpoint). A Field (or a
+ * compound root) publishes its size with `<ControlSizeContext value="sm">` and
+ * the controls inside read it, so one prop sizes a whole row. A control's own
+ * `size` wins.
  */
-export type ControlSize = "xs" | "sm" | "default" | "lg";
+export type ControlSize = "xs" | "sm" | "default" | "lg" | "xl" | "2xl";
 
 export const ControlSizeContext = createContext<ControlSize | null>(null);
 

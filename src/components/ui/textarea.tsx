@@ -15,6 +15,10 @@ export const textareaVariants = cva(
         sm: "min-h-14 rounded-control-md px-2.5 py-1 text-ui",
         default: "min-h-16 rounded-lg px-2.5 py-1.5 text-ui",
         lg: "min-h-20 rounded-lg px-3 py-2 text-ui-lg",
+        // my-lockers additions: roomy touch + wide-UI sizes.
+        xl: "min-h-24 rounded-lg px-4 py-2.5 text-body",
+        "2xl":
+          "min-h-28 rounded-xl px-4.5 py-3 text-body sm:min-h-32 sm:px-5",
       },
     },
     defaultVariants: { size: "default" },

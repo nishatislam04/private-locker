@@ -30,7 +30,7 @@ export function AddSecret(props: {
       open={props.openSecretDrawer}
       onOpenChange={props.setOpenSecretDrawer}
     >
-      <DrawerContent class="w-full sm:max-w-md">
+      <DrawerContent size="md">
         <DrawerHeader>
           <DrawerTitle>Add secret</DrawerTitle>
           <DrawerDescription>

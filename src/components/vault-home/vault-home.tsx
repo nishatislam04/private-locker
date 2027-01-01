@@ -61,12 +61,12 @@ export default function VaultHome(props: {
   const searchQuery = () => ""; // wire to a signal
   const hasSearch = () => searchQuery().trim().length > 0;
   const [openSecretDrawer, setOpenSecretDrawer] = createSignal(false);
-  const [reavelTarget, setReavelTarget] = createSignal(secrets()[0]);
+  const reavelTarget = secrets()[0];
   const [reavelTargetDrawerOpen, setReavelTargetDrawerOpen] =
     createSignal(false);
-  const [editTarget, setEditTarget] = createSignal(secrets()[0]);
+  const editTarget = secrets()[0];
   const [editTargetDrawerOpen, setEditTargetDrawerOpen] = createSignal(false);
-  const [deleteTarget, setDeleteTarget] = createSignal(secrets()[0]);
+  const deleteTarget = secrets()[0];
   const [deleteTargetDrawerOpen, setDeleteTargetDrawerOpen] =
     createSignal(false);
 
@@ -160,17 +160,17 @@ export default function VaultHome(props: {
         setOpenSecretDrawer={setOpenSecretDrawer}
       />
       <ReavelSecret
-        item={reavelTarget()}
+        item={reavelTarget}
         reavelTargetDrawerOpen={reavelTargetDrawerOpen()}
         setReavelTargetDrawerOpen={setReavelTargetDrawerOpen}
       />
       <EditSecret
-        item={editTarget()}
+        item={editTarget}
         editTargetDrawerOpen={editTargetDrawerOpen()}
         setEditTargetDrawerOpen={setEditTargetDrawerOpen}
       />
       <DeleteSecret
-        title={deleteTarget()?.title}
+        title={deleteTarget.title}
         deleteTargetDrawerOpen={deleteTargetDrawerOpen()}
         setDeleteTargetDrawerOpen={setDeleteTargetDrawerOpen}
       />

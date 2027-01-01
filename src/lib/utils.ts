@@ -3,12 +3,32 @@ import { extendTailwindMerge } from "tailwind-merge";
 // Side effect: marks pointer-caused focus so keyboard focus alone shows (see the theme's "Keyboard focus").
 import "./focus-modality";
 
-// The theme adds a 13px desktop type scale (text-ui-2xs … text-ui-lg) and concentric radius
-// utilities. Teach tailwind-merge about them so `cn("text-ui", "text-muted-foreground")` keeps both.
+// The theme adds a 13px desktop type scale (text-ui-2xs … text-ui-lg), the project's wide
+// scale (text-display … text-hand), the handwritten face and concentric radius utilities.
+// Teach tailwind-merge about them so `cn("text-ui", "text-muted-foreground")` keeps both.
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
-      "font-size": [{ text: ["ui", "ui-lg", "ui-sm", "ui-xs", "ui-2xs"] }],
+      "font-size": [
+        {
+          text: [
+            "ui",
+            "ui-lg",
+            "ui-sm",
+            "ui-xs",
+            "ui-2xs",
+            "display",
+            "title",
+            "section",
+            "item",
+            "body",
+            "label",
+            "meta",
+            "hand",
+          ],
+        },
+      ],
+      "font-family": [{ font: ["hand"] }],
       rounded: [{ rounded: ["inner", "control", "control-md", "control-sm"] }],
       "rounded-t": [{ "rounded-t": ["inner"] }],
       "rounded-b": [{ "rounded-b": ["inner"] }],

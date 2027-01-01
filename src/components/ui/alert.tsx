@@ -42,9 +42,19 @@ export const alertVariants = cva(
       size: {
         sm: "gap-2.5 rounded-xl px-3.5 py-2.5 text-ui",
         default: "gap-3 rounded-2xl px-4 py-3.5 text-ui",
+        // my-lockers additions: roomy page-level callout.
+        lg: "gap-4 rounded-2xl px-5 py-4 text-ui sm:gap-4.5 sm:px-6 sm:py-5 sm:text-body",
       },
+      // my-lockers additions: borderless / transparent callout on the plain page ground.
+      bordered: { true: "", false: "border-0!" },
+      transparent: { true: "bg-transparent!", false: "" },
     },
-    defaultVariants: { variant: "default", size: "default" },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+      bordered: true,
+      transparent: false,
+    },
   },
 );
 
@@ -91,8 +101,12 @@ const EXIT_TRANSITION = {
 
 export type AlertProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "role"> & {
   variant?: AlertVariant;
-  /** `sm` tightens the padding, for alerts inside cards and forms. */
+  /** `sm` tightens the padding, for alerts inside cards and forms; `lg` is a roomy page-level callout. */
   size?: AlertSize;
+  /** Draw the border around the callout. Default true. */
+  bordered?: boolean;
+  /** Drop the callout fill so it sits on the plain page ground. Default false. */
+  transparent?: boolean;
   /** Controlled visibility. Hiding animates the alert out (height collapses, surface fades). */
   open?: boolean;
   defaultOpen?: boolean;
@@ -114,6 +128,8 @@ export function Alert(props: AlertProps) {
     "contentClass",
     "variant",
     "size",
+    "bordered",
+    "transparent",
     "open",
     "defaultOpen",
     "onOpenChange",
@@ -124,6 +140,8 @@ export function Alert(props: AlertProps) {
   const open = () => (props.open !== undefined ? props.open : inner());
   const variant = () => props.variant ?? "default";
   const size = () => props.size ?? "default";
+  const bordered = () => props.bordered ?? true;
+  const transparent = () => props.transparent ?? false;
   const setOpen = (next: boolean) => {
     if (props.open === undefined) setInner(next);
     props.onOpenChange?.(next);
@@ -204,8 +222,15 @@ export function Alert(props: AlertProps) {
           <div class="px-1 pt-px pb-1">
             <div
               data-slot="alert-surface"
+              data-bordered={bordered() ? "" : undefined}
+              data-transparent={transparent() ? "" : undefined}
               class={cn(
-                alertVariants({ variant: variant(), size: size() }),
+                alertVariants({
+                  variant: variant(),
+                  size: size(),
+                  bordered: bordered(),
+                  transparent: transparent(),
+                }),
                 props.contentClass,
               )}
             >

@@ -16,6 +16,10 @@ export const inputVariants = cva(
         sm: "h-7 rounded-control-md px-2.5 py-0.5 text-ui file:h-5 file:text-ui-sm",
         default: "h-8 rounded-lg px-2.5 py-1 text-ui file:h-6 file:text-ui-sm",
         lg: "h-9 rounded-lg px-3 py-1 text-ui-lg file:h-7 file:text-ui",
+        // my-lockers additions: roomy touch + wide-UI control sizes.
+        xl: "h-11 rounded-lg px-4 py-1.5 text-body file:h-8 file:text-ui",
+        "2xl":
+          "h-12 rounded-xl px-4.5 py-2 text-body file:h-9 file:text-ui-lg sm:h-13 sm:px-5",
       },
     },
     defaultVariants: { size: "default" },
@@ -31,6 +35,9 @@ const fileWrapperVariants = cva(
         sm: "h-7 gap-2 rounded-control-md px-2.5 text-ui-sm",
         default: "h-8 gap-2 rounded-lg px-2.5 text-ui-sm",
         lg: "h-9 gap-2 rounded-lg px-3 text-ui",
+        // my-lockers additions: match the Input sizes above.
+        xl: "h-11 gap-2.5 rounded-lg px-4 text-ui",
+        "2xl": "h-12 gap-3 rounded-xl px-4.5 text-ui sm:h-13 sm:px-5",
       },
     },
     defaultVariants: { size: "default" },
@@ -42,6 +49,9 @@ const fileInputClass: Record<ControlSize, string> = {
   sm: "file:text-ui-sm text-ui-sm",
   default: "file:text-ui-sm text-ui-sm",
   lg: "file:text-ui text-ui",
+  // my-lockers additions
+  xl: "file:text-ui text-ui",
+  "2xl": "file:text-ui-lg text-ui-lg",
 };
 
 export type InputProps = Omit<
@@ -81,7 +91,11 @@ export function Input(props: InputProps) {
         <FolderIcon
           class={cn(
             "pointer-events-none shrink-0 text-muted-foreground",
-            size() === "xs" ? "size-3.5" : "size-4",
+            size() === "xs"
+              ? "size-3.5"
+              : size() === "xl" || size() === "2xl"
+                ? "size-5"
+                : "size-4",
           )}
         />
         <input

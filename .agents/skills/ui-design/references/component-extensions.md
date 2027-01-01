@@ -7,11 +7,15 @@ Applies to everything in `src/components/ui/`. The goal is **plugin-style extens
 ## 1. Decide whether you need to extend at all
 
 1. Search for an existing component, prop, or variant that already fits:
-   - `Button`: `variant` (`default`, `secondary`, `outline`, `ghost`, `destructive`, `link`, `inverse`, `glass`) and `size` (`xs`, `sm`, `default`, `lg`, `xl`, `icon`, `icon-xs`, `icon-sm`, `icon-lg`).
-   - `Input`: `size` (`xs`, `sm`, `default`, `lg`) and `ControlSizeContext`.
-   - `DialogContent`: `size` (`sm`, `md`, `lg`), `showClose`, `closeOnBackdrop`.
-   - `DrawerContent`: `showClose`, `closeLabel` (no size prop yet).
-   - `Card`: `variant`, `bordered`, `size`, `interactive`, `selected`.
+   - `Button`: `variant` (`default`, `secondary`, `outline`, `ghost`, `destructive`, `link`, `inverse`, `glass`), `size` (`2xs`, `xs`, `sm`, `default`, `lg`, `xl`, `2xl`, `icon`, `icon-xs`, `icon-sm`, `icon-lg`, `icon-2xs`, `icon-2xl`), `tooltip`.
+   - `Input` / `Textarea` / `PasswordInput` / `SearchField` / `SegmentedControl` / `Field`: `size` `xs`–`2xl` (`ControlSize = "xs" | "sm" | "default" | "lg" | "xl" | "2xl"`), `ControlSizeContext`.
+   - `Card`: `variant` (`default`, `muted`, `outline`, `inset`, `plain`), `bordered`, `transparent`, `size` (`sm`, `default`, `lg`, `xl`, `2xl`), `interactive`, `selected`.
+   - `DialogContent`: `size` (`sm`, `md`, `lg`, `xl`, `2xl`, `full`), `showClose`, `closeOnBackdrop`, `bordered`, `transparent`.
+   - `DrawerContent`: `size` (`sm`, `default`, `md`, `lg`, `xl`, `2xl`, `full`), `showClose`, `closeLabel`, `bordered`, `transparent`.
+   - `AlertDialogContent`: `size`, `bordered`, `transparent`.
+   - `Alert`: `variant`, `size` (`default`, `lg`), `bordered`, `transparent`.
+   - `Badge`: `variant`, `size` (`2xs`, `xs`, `sm`, `default`, `lg`, `2xl`), `transparent`.
+   - `Skeleton` / `SkeletonGroup` (`skeleton.tsx`): loading placeholders — see §5.
 2. If it fits, use it.
 3. If the requirement needs a genuinely new look/size/behavior that the component does not support, **extend the component** in `src/components/ui/` additively.
 
@@ -59,8 +63,12 @@ export type DialogContentProps = KobalteAttrs<
 > & {
   showClose?: boolean;
   closeLabel?: string;
-  /** Width: `sm` 24rem, `md` 28rem, `lg` 45rem, `xl` 56rem, `2xl` 72rem. Default "md". */
-  size?: "sm" | "md" | "lg" | "xl" | "2xl";
+  /** Width: `sm` 24rem, `md` 28rem, `lg` 45rem, `xl` 56rem, `2xl` 72rem, `full` nearly full window. Default "md". */
+  size?: "sm" | "md" | "lg" | "xl" | "2xl" | "full";
+  /** Draw the border around the panel. Default true. */
+  bordered?: boolean;
+  /** Drop the panel fill and shadow. Default false. */
+  transparent?: boolean;
   closeOnBackdrop?: boolean;
 };
 ```
@@ -72,11 +80,13 @@ props.size === "lg" && "max-w-[45rem]",
 // my-lockers additions
 props.size === "xl" && "max-w-4xl",
 props.size === "2xl" && "max-w-6xl",
+!bordered() && "border-0",
+props.transparent && "bg-transparent shadow-none",
 ```
 
 Add the size on the component, not at the call site. **Bad:** `<DialogContent class="max-w-5xl!">`. **Good:** `<DialogContent size="xl">`.
 
-For a drawer, add a `size?: "default" | "lg" | "xl" | "2xl"` prop to `DrawerContent`, map it through the existing direction classes, and keep the default visually identical to today. Mobile widths should clamp to near full width (`calc(100vw - 1rem)` or similar) and, where appropriate, near full height for side drawers.
+Drawer sizing is already in place on `DrawerContent` (`drawerSizes` map): `sm` 20rem, `default` stock 24rem, `md` 28rem, `lg` 32rem, `xl` 40rem, `2xl` 48rem, `full` nearly the window; side panels clamp to `min(width, calc(100vw - 1rem))`, top/bottom sheets use matching `max-w-*` / `max-h-[80dvh]` (`full`: `calc(100dvh - 1rem)`). Use `size="md"`–`"xl"` for secret forms/details, `full` for immersive sheets. `bordered={false}` and `transparent` are additive props; `data-size`, `data-bordered`, `data-transparent` sit on `drawer-content`.
 
 For removing decoration, prefer an explicit additive prop or variant:
 
@@ -102,16 +112,30 @@ Rules for any new prop:
 | Requirement                        | Bad (feature-level hardcode)                              | Good (additive component API)                                                  |
 | ---------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | Very small button                  | `<Button class="h-5 px-1 text-[10px]">Save</Button>`      | add `size: { "2xs": "..." }`, then `<Button size="2xs">`                       |
-| Wide dialog                        | `<DialogContent class="max-w-5xl!">`                      | add `xl` / `2xl` to `DialogContent`'s `size`, then `size="xl"`                 |
-| Wide drawer                        | `<DrawerContent class="w-[40rem]!">`                      | add `size` prop/presets to `DrawerContent`, then `<DrawerContent size="xl">`   |
-| Borderless card                    | `<Card class="border-0! bg-transparent!">`                | use existing `bordered={false}` / `variant="outline"` or add `plain`           |
+| Wide dialog                        | `<DialogContent class="max-w-5xl!">`                      | `size="xl"` / `size="2xl"` / `size="full"` on `DialogContent`                  |
+| Wide drawer                        | `<DrawerContent class="w-[40rem]!">`                      | `size="xl"` on `DrawerContent` (sizes `sm`–`full`)                             |
+| Borderless/transparent card        | `<Card class="border-0! bg-transparent!">`                | `variant="plain"`, `bordered={false}`, `transparent`                           |
 | No row dividers                    | `<div class="[&_[data-slot=list-row]]:border-0!">`        | add a `separator="none"` / `plain` prop to the component                       |
 | Larger body text on a whole screen | rewriting `CardTitle`/`Button` base text classes globally | add a component size variant or project token, use it at the screen            |
 | New UI component that is missing   | hand-write a lookalike from scratch                       | install via `bunx shadcn@latest add @ashlar/<name>`; if it fails, stop and ask |
 
 Never edit existing variant keys, default variants, or base classes to satisfy one screen — other screens depend on them. If an existing consumer would visibly change, stop and confirm with the user.
 
-## 5. Verify the extension
+## 5. Installed additive API surface (keep this list current)
+
+All extensions keep every stock variant/default untouched and group additions with `// my-lockers additions`:
+
+- **`Button`** — `size="2xs"` (20px compact), `size="2xl"` (48px → 52px at `sm`, larger icon/padding), `size="icon-2xs"` (20px), `size="icon-2xl"` (48px → 52px).
+- **`Input` / `Textarea` / `PasswordInput` / `SearchField` / `SegmentedControl` / `Field`** — `size="xl"` (44px) and `"2xl"` (48px → 52px at `sm`) via `ControlSize`; field label/description/error gaps and type scale step up; password reveal button/end padding, search button, file-input variant and segmented track/items follow the size.
+- **`Card`** — `variant="plain"` (transparent ground, borderless by default), `transparent` prop (strips fill from any variant), `size="xl"` / `"2xl"` (responsive padding; header/content/footer/title/description grow via `group-data-[size=…]/card`). `data-transparent` and `data-bordered` reflect state.
+- **`DialogContent`** — `size="xl"` (56rem), `"2xl"` (72rem), `"full"` (nearly full viewport on mobile and wide desktop); `bordered={false}`, `transparent`. `data-bordered` / `data-transparent` attributes.
+- **`AlertDialogContent`** — `bordered={false}`, `transparent` (plus existing `size` `sm`/`default`); same data attributes.
+- **`DrawerContent`** — `size` (`sm`, `default`, `md`, `lg`, `xl`, `2xl`, `full`) through `drawerSizes`; `bordered={false}`, `transparent`; `data-size` / `data-bordered` / `data-transparent` on `drawer-content`.
+- **`Alert`** — `size="lg"`, `bordered={false}`, `transparent`.
+- **`Badge`** — `size="2xs"`, `"lg"`, `"2xl"`, `transparent`; `BadgeAvatar` scales for new sizes; `data-transparent`.
+- **`Skeleton` / `SkeletonGroup`** — official `@ashlar/skeleton` install (`src/components/ui/skeleton.tsx`, locale key `skeleton`). `Skeleton`: `shape` (`default`/`circle`/`card`), `animation` (`pulse`/`sheen`/`none`), `line` (`true` = `1lh` or CSS length), `class` sizes it (`h-4 w-32`, `size-8`). `SkeletonGroup`: `role="status"`, `aria-busy`, `label`, delayed fade-in (`animate-in fade-in-0 delay-150 duration-standard`). Both stop animation under reduced motion. **Use skeletons for loading states, mirroring the real layout and realistic expected item counts; user owns data/count logic.**
+
+## 6. Verify the extension
 
 1. Run `bun run verify` (typecheck includes `src/components/ui/`; formatting/lint ignore it, so keep style consistent manually).
 2. Check that every existing usage of the component still looks/behaves the same (the default path is unchanged).

@@ -31,7 +31,7 @@ export function EditSecret(props: {
       open={props.editTargetDrawerOpen}
       onOpenChange={props.setEditTargetDrawerOpen}
     >
-      <DrawerContent class="w-full sm:max-w-md">
+      <DrawerContent size="md">
         <DrawerHeader>
           <DrawerTitle>Edit secret</DrawerTitle>
           <DrawerDescription>

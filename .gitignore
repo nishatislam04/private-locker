@@ -26,3 +26,6 @@ gitignore
 # System Files
 .DS_Store
 Thumbs.db
+
+# Conversation log kept in the repo root (not project source)
+/Ashlar UI design agent rules.md

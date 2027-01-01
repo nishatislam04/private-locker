@@ -50,12 +50,12 @@ export function exitsSettled(): Promise<void> {
             a.playState !== "finished"
           );
         });
-        Promise.all(leaving.map((a) => a.finished.catch(() => undefined))).then(
-          () => {
-            window.clearTimeout(cap);
-            finish();
-          },
-        );
+        void Promise.all(
+          leaving.map((a) => a.finished.catch(() => undefined)),
+        ).then(() => {
+          window.clearTimeout(cap);
+          finish();
+        });
       }),
     );
   });
@@ -163,7 +163,7 @@ export async function removeWithExit(
   remove();
   flush();
   // The item may survive the update if the owner kept it; give it back its normal state.
-  if (el.isConnected) el.removeAttribute("data-closing");
+  if (el.ownerDocument.contains(el)) el.removeAttribute("data-closing");
   for (const [s, from] of before) {
     if (!s.isConnected) continue;
     const to = s.getBoundingClientRect();

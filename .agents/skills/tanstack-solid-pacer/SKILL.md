@@ -5,9 +5,9 @@ description: Use TanStack Solid Pacer (@tanstack/solid-pacer) for debouncing, th
 
 # TanStack Solid Pacer (project-local guide)
 
-> **Status:** `@tanstack/solid-pacer@0.25.0` is declared in `package.json` but **not installed yet** and ships no package-bundled agent skill. This guide is distilled from the official Solid quick start (`https://tanstack.com/pacer/latest/docs/framework/solid/quick-start.md`) and Solid guides (debouncing, throttling) plus the package declarations. Check `node_modules/@tanstack/solid-pacer/dist/index.d.ts` after `bun install`.
+> **Status (Solid 2 blocker):** `@tanstack/solid-pacer@0.25.0` is installed but its Solid adapter imports Solid 1 runtime APIs (`createComponent` from `solid-js/web` in providers; built against Solid 1.9), so **do not import `@tanstack/solid-pacer` directly in this Solid 2 app**. The framework-agnostic core `@tanstack/pacer` is installed transitively and can be adapted if needed.
 >
-> **Solid 2 check:** the published `peerDependencies` currently say `solid-js: >=1.9.5`. This repo runs Solid 2 (`^2.0.6`). Validate after installing and follow Solid 2 rules in `AGENTS.md` (accessors, two-function effects, no Solid 1 subpath imports).
+> This guide describes the upstream adapter API from the official docs (`https://tanstack.com/pacer/latest/docs/framework/solid/quick-start.md`) and declarations. Treat it as reference for adapting core `@tanstack/pacer`; follow the Solid 2 rules in `AGENTS.md` (accessors, two-function effects, no Solid 1 subpath imports).
 
 ## Choose the right utility
 

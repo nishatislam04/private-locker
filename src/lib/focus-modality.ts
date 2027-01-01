@@ -36,7 +36,7 @@ export function installFocusModality(doc: Document = document): void {
     if (!NAV_KEYS.has(e.key)) return;
     keyAt = performance.now();
     // A key press after pointer focus makes the current focus a keyboard focus again.
-    (doc.activeElement as HTMLElement | null)?.removeAttribute?.(
+    (doc.activeElement as HTMLElement | null)?.removeAttribute(
       "data-pointer-focus",
     );
   };

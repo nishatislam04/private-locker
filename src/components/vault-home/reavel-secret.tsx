@@ -27,7 +27,7 @@ export function ReavelSecret(props: {
       open={props.reavelTargetDrawerOpen}
       onOpenChange={props.setReavelTargetDrawerOpen}
     >
-      <DrawerContent class="w-full sm:max-w-md">
+      <DrawerContent size="md">
         <DrawerHeader>
           <div class="flex items-center gap-2">
             <DrawerTitle>{props.item.title}</DrawerTitle>

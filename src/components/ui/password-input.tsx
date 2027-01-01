@@ -20,6 +20,9 @@ const revealClass: Record<ControlSize, string> = {
   sm: "end-0.5 size-6 rounded-md [&_svg]:size-4",
   default: "end-1 size-6 rounded-md [&_svg]:size-4",
   lg: "end-1 size-7 rounded-md [&_svg]:size-4",
+  // my-lockers additions
+  xl: "end-1.5 size-8 rounded-md [&_svg]:size-4",
+  "2xl": "end-2 size-9 rounded-lg [&_svg]:size-5",
 };
 
 export type PasswordInputProps = Omit<
@@ -89,7 +92,15 @@ export function PasswordInput(props: PasswordInputProps) {
         data-size={size()}
         class={cn(
           inputVariants({ size: size() }),
-          size() === "xs" ? "pe-6" : size() === "sm" ? "pe-8" : "pe-9",
+          size() === "xs"
+            ? "pe-6"
+            : size() === "sm"
+              ? "pe-8"
+              : size() === "xl"
+                ? "pe-11"
+                : size() === "2xl"
+                  ? "pe-14"
+                  : "pe-9",
           props.class,
         )}
         // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -48,11 +48,23 @@ export type AlertDialogContentProps = KobalteAttrs<
 > & {
   /** `sm` centres the text and puts the two buttons side by side. Default "default". */
   size?: "sm" | "default";
+  /** Draw the border around the panel. Default true. */
+  bordered?: boolean;
+  /** Drop the panel fill and shadow. Default false. */
+  transparent?: boolean;
 };
 
 export function AlertDialogContent(props: AlertDialogContentProps) {
-  const rest = omit(props, "class", "size", "children");
+  const rest = omit(
+    props,
+    "class",
+    "size",
+    "bordered",
+    "transparent",
+    "children",
+  );
   const size = () => props.size ?? "default";
+  const bordered = () => props.bordered ?? true;
   let popup: HTMLDivElement | undefined;
   return (
     <KAlertDialog.Portal>
@@ -68,6 +80,8 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
           ref={popup}
           data-slot="alert-dialog-content"
           data-size={size()}
+          data-bordered={bordered() ? "" : undefined}
+          data-transparent={props.transparent ? "" : undefined}
           // Cancel takes initial focus, so Enter never confirms by accident.
           onOpenAutoFocus={(e: Event) => {
             const cancel = popup?.querySelector<HTMLElement>(
@@ -84,6 +98,9 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
             "group/alert-dialog pointer-events-auto relative flex max-h-full w-full flex-col gap-3 overflow-y-auto overscroll-contain rounded-3xl border border-border bg-popover p-5 text-popover-foreground shadow-xl outline-none",
             dialogMotion,
             size() === "sm" ? "max-w-xs" : "max-w-md",
+            // my-lockers additions: borderless / transparent panel options.
+            !bordered() && "border-0",
+            props.transparent && "bg-transparent shadow-none",
             props.class,
           )}
           {...rest}
